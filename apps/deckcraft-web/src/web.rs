@@ -10,7 +10,7 @@ use crate::host;
 // //// Neoffice — added module: the Nora pane's connection (a `fetch` with the page's own session, or the host's own call).
 mod nora;
 
-const PRESENTATION_EXTS: &[&str] = &["deckcraft", "pptx", "potx", "ppsx", "txt", "md"];
+const PRESENTATION_EXTS: &[&str] = &["deckcraft", "pptx", "potx", "ppsx", "ppt", "pot", "pps", "txt", "md"];
 const PICTURE_EXTS: &[&str] = &["png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff"];
 const AUDIO_EXTS: &[&str] = &["wav", "mp3", "m4a", "aac", "flac", "ogg", "opus", "aif", "aiff"];
 const VIDEO_EXTS: &[&str] = &["mp4", "m4v", "mov", "webm"];
@@ -58,10 +58,13 @@ pub fn start() {
                         log::info!("deckcraft-web {}: wgpu backend {:?}", env!("CARGO_PKG_VERSION"), rs.adapter.get_info().backend);
                     }
                     deckcraft_ui_egui::install_ime_pass_hooks(&cc.egui_ctx);
+                    // The presenter popup draws DeckCraft's presenter view only, with no framework component, so
+                    // it runs without the framework runtime.
                     if let Some(token) = crate::presenter::token() {
                         let presenter = crate::presenter::Popup::new(token, cc.egui_ctx.clone()).map_err(std::io::Error::other)?;
                         return Ok(Box::new(presenter) as Box<dyn eframe::App>);
                     }
+                    deckcraft_ui_egui::framework::install_headless(&cc.egui_ctx);
                     let inbox: Inbox = Inbox::default();
                     let mut services = services(inbox.clone(), cc.egui_ctx.clone());
                     // //// Neoffice — the hosting page gets the saves and the exports, and sends the files.
@@ -171,6 +174,7 @@ impl eframe::App for WebShell {
             bridge.before_frame(&mut self.app);
         }
         self.app.logic(ctx);
+        self.app.close_path(ctx);
         // //// Neoffice — the hosting page hears about unsaved changes after the frame is drawn (`ui` below), not here.
         if self.app.show.is_none()
             && let Some(host) = self.app.services.presenter.as_mut()
@@ -214,6 +218,7 @@ impl eframe::App for WebShell {
             });
         }
         self.app.raw_input_hook(ctx, raw);
+        self.app.before_input(ctx);
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {

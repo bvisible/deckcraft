@@ -147,14 +147,9 @@ pub fn palette(app: &mut SlideApp, ctx: &egui::Context) {
             let hosted = app.services.host_owns_documents;
             let items: Vec<(String, String, Option<&'static str>)> =
                 palette_items(&app.session, &q).into_iter().filter(|(id, ..)| !(hosted && crate::hidden_from_a_host(id))).collect();
-            let (down, up, enter, esc) = ui.input(|i| {
-                (
-                    i.key_pressed(egui::Key::ArrowDown),
-                    i.key_pressed(egui::Key::ArrowUp),
-                    i.key_pressed(egui::Key::Enter),
-                    i.key_pressed(egui::Key::Escape),
-                )
-            });
+            let (down, up, enter) =
+                ui.input(|i| (i.key_pressed(egui::Key::ArrowDown), i.key_pressed(egui::Key::ArrowUp), i.key_pressed(egui::Key::Enter)));
+            let esc = crate::framework::escape_pressed(ui.ctx());
             if down {
                 sel = (sel + 1).min(items.len().saturating_sub(1));
             }
@@ -267,7 +262,7 @@ pub fn menu_tree() -> Vec<(&'static str, Vec<(&'static str, &'static str)>)> {
                 ("-", ""),
                 ("Section", "section.add"),
                 ("Text Box", "insert.textBox"),
-                ("WordArt", "insert.wordArt"),
+                ("Decorative Text", "insert.wordArt"),
                 ("Date and Time", "insert.dateTime"),
                 ("Slide Number", "insert.slideNumber"),
                 ("-", ""),
