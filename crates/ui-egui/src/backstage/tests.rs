@@ -857,9 +857,11 @@ fn about_has_product_links_and_credits_without_account_controls() {
     assert!(h.query_by_label("Credits").is_none());
     assert!(h.query_by_label("Join our community on Discord").is_none());
     assert!(h.query_all_by_label("Appearance").next().is_some());
+    // //// Neoffice — the credits dialog opens from Help › About (`app.about`), and links to nothing of upstream either.
     h.state_mut().run("app.about", json!({})).unwrap();
     h.run_steps(3);
     assert!(h.state().dialog.is_some());
+    // //// Neoffice — see above.
     assert!(h.query_all_by_label_contains("getartcraft.com").next().is_none() && h.query_by_label("Source on GitHub").is_none());
     assert!(h.query_by_label("Contributors").is_some());
     assert!(h.query_by_label("Models").is_some());

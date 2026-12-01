@@ -753,6 +753,50 @@ mod tests {
         }
     }
 
+    // //// Neoffice — what the tester of 01.12 saw in English in a French NeoPrés: Export's tasks and buttons, Info's Check for
+    // Issues and Revert, the status bar's language (its name in French, not its own), a built-in layout's name, the
+    // missing-fonts notice and a save the hosting page refused.
+    #[test]
+    fn export_info_the_status_bar_and_the_notices_speak_french() {
+        use egui_kittest::Harness;
+        use egui_kittest::kittest::Queryable;
+
+        let _french = speak_in_tests(Lang::Fr);
+        let app = crate::SlideApp::new(deckcraft_engine::Session::with_new(), crate::Services::default());
+        let mut h = Harness::builder().with_size(egui::vec2(1400.0, 900.0)).build_ui_state(
+            |ui, app: &mut crate::SlideApp| {
+                app.logic(ui.ctx());
+                app.ui(ui);
+            },
+            app,
+        );
+        h.run_steps(3);
+        let language = h.query_all_by_label("Language").find_map(|n| n.value()).unwrap_or_default();
+        assert_eq!(language, "Anglais (États-Unis)", "the status bar's language, in French");
+        h.state_mut().run("app.backstage", serde_json::json!({"page": "export"})).unwrap();
+        h.run_steps(3);
+        for word in ["Créer un document PDF", "Créer les documents pour le public", "Modifier le type de fichier", "Créer le PDF"] {
+            assert!(h.query_all_by_label(word).next().is_some(), "Export: {word}");
+        }
+        assert!(h.query_all_by_label("Create PDF Document").next().is_none());
+        h.state_mut().run("app.backstage", serde_json::json!({"page": "info"})).unwrap();
+        h.run_steps(3);
+        for word in ["Vérifier la présence de problèmes", "Revenir"] {
+            assert!(h.query_all_by_label(word).next().is_some(), "Info: {word}");
+        }
+        assert_eq!(l10n("Title and Content"), "Titre et contenu");
+        assert_eq!(
+            crate::toast::missing_fonts_message(&["Aptos".into(), "Sora".into()]).as_deref(),
+            Some(
+                "Les polices Aptos et Sora ne sont pas installées sur cet ordinateur. Le texte qui les utilise s'affiche dans une police semblable."
+            )
+        );
+        assert_eq!(
+            fmt(l10n("Couldn't save {name}: {error}"), &[("name", "Devis.pptx"), ("error", "refusé")]),
+            "Impossible d'enregistrer Devis.pptx : refusé"
+        );
+    }
+
     #[test]
     fn a_narrow_ribbon_folds_its_small_buttons_to_icons() {
         use egui_kittest::Harness;

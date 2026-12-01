@@ -263,8 +263,12 @@ fn could_not_open(name: &str, why: &str) -> String {
     format!("Couldn't open {name}: {why}")
 }
 
+// //// Neoffice — in the person's language (l10n): « Impossible d'enregistrer … » in French, as NeoDoc, NeoGrille and NeoPDF say it.
 fn could_not_save(name: &str, error: &str) -> String {
-    format!("Couldn't save {name}: {error}")
+    deckcraft_ui_egui::neoffice_i18n::fmt(
+        deckcraft_ui_egui::neoffice_i18n::l10n("Couldn't save {name}: {error}"),
+        &[("name", name), ("error", error)],
+    )
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -669,7 +673,8 @@ mod tests {
         hosted.answered("Quarterly.pptx", false, "the folder is read-only");
         hosted.settle(&mut app);
         assert!(unsaved(&app));
-        assert_eq!(status(&app), Some("Couldn't save Quarterly.pptx: the folder is read-only"));
+        // //// Neoffice — the words are the person's language's (`could_not_save`, l10n); upstream: "Couldn't save Quarterly.pptx: the folder is read-only".
+        assert_eq!(status(&app).map(str::to_string), Some(could_not_save("Quarterly.pptx", "the folder is read-only")));
         // Saving again hands it over again.
         app.save();
         assert!(!unsaved(&app));
@@ -714,7 +719,8 @@ mod tests {
         hosted.answered("Quarterly.pptx", false, "late");
         hosted.settle(&mut app);
         assert!(!unsaved(&app));
-        assert_eq!(status(&app), Some("Couldn't save Quarterly.pptx: late"));
+        // //// Neoffice — the words are the person's language's (`could_not_save`, l10n); upstream: "Couldn't save Quarterly.pptx: late".
+        assert_eq!(status(&app).map(str::to_string), Some(could_not_save("Quarterly.pptx", "late")));
     }
 
     #[test]
@@ -725,11 +731,13 @@ mod tests {
         app.save();
         assert!(unsaved(&app));
         assert!(posted.borrow().is_empty());
-        assert_eq!(status(&app), Some("Couldn't save Quarterly.pptx: the page is gone"));
+        // //// Neoffice — the words are the person's language's (`could_not_save`, l10n); upstream: "Couldn't save Quarterly.pptx: the page is gone".
+        assert_eq!(status(&app).map(str::to_string), Some(could_not_save("Quarterly.pptx", "the page is gone")));
         // An export that fails has no presentation to take back.
         hosted.failed("Quarterly.pdf", "the page is gone");
         hosted.settle(&mut app);
-        assert_eq!(status(&app), Some("Couldn't save Quarterly.pdf: the page is gone"));
+        // //// Neoffice — the words are the person's language's (`could_not_save`, l10n); upstream: "Couldn't save Quarterly.pdf: the page is gone".
+        assert_eq!(status(&app).map(str::to_string), Some(could_not_save("Quarterly.pdf", "the page is gone")));
         assert!(unsaved(&app));
     }
 

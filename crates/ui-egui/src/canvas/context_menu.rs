@@ -296,7 +296,8 @@ fn slide_items(app: &mut SlideApp, ui: &mut egui::Ui) {
             .and_then(|d| d.doc.masters.first().map(|m| m.layouts.iter().map(|l| (l.name.clone(), l.id.0)).collect()))
             .unwrap_or_default();
         for (n, id) in layouts {
-            if ui.button(n).clicked() {
+            // //// Neoffice — a built-in layout's name in the person's language (l10n); a name of the file's own stays as it is.
+            if ui.button(l10n(&n)).clicked() {
                 let _ = app.run("slide.layout", json!({"layout": id}));
                 ui.close();
             }
