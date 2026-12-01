@@ -1422,7 +1422,7 @@ pub(super) const KEYS: &[&str] = &[
     "Click to add subtitle",
     "Click icon to add chart",
     "Click icon to add table",
-    "Click icon to add SmartArt graphic",
+    "Click icon to add Diagram graphic",
     "Click icon to add media",
     "Click icon to add picture",
 ];

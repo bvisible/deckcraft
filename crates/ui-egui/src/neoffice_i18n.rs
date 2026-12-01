@@ -145,7 +145,10 @@ pub fn l10n_in(lang: Lang, english: &str) -> &str {
 /// (`deckcraft_render::set_prompt_words`). The browser build calls it once; the desktop app and the tests keep the model's English.
 pub fn install_prompt_words() {
     fn words(english: &'static str) -> &'static str {
-        l10n(english)
+        // The model's diagram prompt still names Microsoft's SmartArt, which the interface no longer says (upstream's
+        // `display_names` test): its words are keyed on the interface's own name for it.
+        let key = if english == deckcraft_model::PhType::Diagram.prompt() { "Click icon to add Diagram graphic" } else { english };
+        l10n(key)
     }
     deckcraft_render::set_prompt_words(words);
 }

@@ -16,7 +16,7 @@ pub(super) const TABLE: &[(&str, &str)] = &[
     ("Picture Format", "Formato de imagen"),
     ("Table Design", "Diseño de tabla"),
     ("Layout", "Diseño"),
-    ("SmartArt Design", "Diseño de SmartArt"),
+    ("SmartArt Design", "Diseño de diagrama"),
     ("Chart Design", "Diseño de gráfico"),
     ("Playback", "Reproducción"),
     ("Home", "Inicio"),
@@ -1495,7 +1495,7 @@ pub(super) const TABLE: &[(&str, &str)] = &[
     ("Click to add subtitle", "Haga clic para agregar un subtítulo"),
     ("Click icon to add chart", "Haga clic en el icono para agregar un gráfico"),
     ("Click icon to add table", "Haga clic en el icono para agregar una tabla"),
-    ("Click icon to add SmartArt graphic", "Haga clic en el icono para agregar un diagrama"),
+    ("Click icon to add Diagram graphic", "Haga clic en el icono para agregar un diagrama"),
     ("Click icon to add media", "Haga clic en el icono para agregar contenido multimedia"),
     ("Click icon to add picture", "Haga clic en el icono para agregar una imagen"),
 ];
