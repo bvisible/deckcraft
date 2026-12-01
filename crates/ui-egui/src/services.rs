@@ -96,6 +96,11 @@ pub struct Services {
     pub clipboard_image: Option<Box<dyn FnMut() -> Option<Vec<u8>>>>,
     /// HTML on the system clipboard (Pages, Keynote, and other apps that write `public.html`).
     pub clipboard_html: Option<Box<dyn FnMut() -> Option<String>>>,
+    // //// Neoffice — web: the ribbon and menu Paste read the system clipboard the browser's way, asynchronously
+    // (crate::browser_clipboard). Upstream pastes the presentation's own copy there: text copied in another program never
+    // came in from the Paste button or a menu (only Ctrl+V brought it).
+    /// Web: start reading the system clipboard for the ribbon and menu Paste; what was read arrives in the inbox given.
+    pub read_clipboard_async: Option<Box<dyn Fn(crate::browser_clipboard::ClipboardInbox)>>,
     /// Put HTML and its plain-text alternative on the system clipboard. `true` when it landed.
     pub clipboard_set_html: Option<Box<dyn FnMut(&str, &str) -> bool>>,
     /// Audio output for media playback (cpal on desktop); without one media plays silently.

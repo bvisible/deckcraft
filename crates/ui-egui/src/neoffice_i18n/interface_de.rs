@@ -1300,6 +1300,10 @@ pub(super) const TABLE: &[(&str, &str)] = &[
         "This presentation is opened from the page that hosts the editor.",
         "Diese Präsentation wird von der Seite aus geöffnet, auf der der Editor eingebettet ist.",
     ),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "Der Browser hat dem Editor nicht erlaubt, die Zwischenablage zu lesen. Fügen Sie mit Ctrl+V (⌘V auf dem Mac) ein.",
+    ),
     ("Presentation", "Präsentation"),
     (
         "Saving a copy needs a file picker, which this window doesn't have.",

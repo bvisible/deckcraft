@@ -1285,6 +1285,10 @@ pub(super) const TABLE: &[(&str, &str)] = &[
     ("Community Links", "Enlaces de la comunidad"),
     ("Nora", "Nora"),
     ("This presentation is opened from the page that hosts the editor.", "Esta presentación se abre desde la página que aloja el editor."),
+    (
+        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
+        "El navegador no permitió al editor leer el portapapeles. Pegue con Ctrl+V (⌘V en Mac).",
+    ),
     ("Presentation", "Presentación"),
     (
         "Saving a copy needs a file picker, which this window doesn't have.",

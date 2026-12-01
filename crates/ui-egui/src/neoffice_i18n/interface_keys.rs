@@ -1222,6 +1222,7 @@ pub(super) const KEYS: &[&str] = &[
     "Community Links",
     "Nora",
     "This presentation is opened from the page that hosts the editor.",
+    "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
     "Presentation",
     "Saving a copy needs a file picker, which this window doesn't have.",
     "Opened the presentation as a PDF to print",

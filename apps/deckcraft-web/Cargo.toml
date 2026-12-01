@@ -38,4 +38,6 @@ js-sys = "0.3"
 # //// Neoffice — Event and EventTarget are upstream's own (v0.15, the Presenter View window, src/presenter.rs).
 # //// Neoffice — HtmlIFrameElement is for the print dialog Nora opens on the presentation's PDF
 # (src/web.rs, `print_pdf`).
-web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "HtmlAnchorElement", "HtmlIFrameElement", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "MessageEvent", "Event", "EventTarget", "UrlSearchParams", "Headers", "Request", "RequestInit", "RequestCredentials", "Response"] }
+# //// Neoffice — Clipboard, ClipboardItem and Navigator are for the ribbon and menu Paste's read of the clipboard
+# (src/web.rs, `read_clipboard`).
+web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "HtmlAnchorElement", "HtmlIFrameElement", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "MessageEvent", "Event", "EventTarget", "UrlSearchParams", "Headers", "Request", "RequestInit", "RequestCredentials", "Response", "Clipboard", "ClipboardItem", "Navigator"] }

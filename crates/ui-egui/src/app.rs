@@ -24,6 +24,8 @@ mod playback;
 
 #[cfg(test)]
 pub(crate) use clipboard::{OBJECTS_MARKER, system_clipboard_text};
+// //// Neoffice — the marker of copied objects, for the browser's ribbon and menu Paste too (crate::browser_clipboard).
+pub(crate) use clipboard::OBJECTS_MARKER as COPIED_OBJECTS_MARKER;
 #[cfg(test)]
 pub(crate) use files::web_image_files;
 pub use keys::key_name;
@@ -88,6 +90,9 @@ impl SlideApp {
             #[cfg(not(target_arch = "wasm32"))]
             updates_rt: updates_ui::Runtime::default(),
             pending_copy: None,
+            // //// Neoffice — see `browser_paste`.
+            browser_paste: None,
+            browser_paste_running: false,
             capture: capture::Capture::default(),
             styled: false,
             restyle: true,
@@ -248,6 +253,8 @@ impl SlideApp {
             // Inbox results are host file bytes and do not need fonts or a painted frame. A
             // window that starts hidden must still apply a file picked before its first UI pass.
             self.drain_inbox();
+            // //// Neoffice — a ribbon or menu Paste whose read of the browser's clipboard has arrived.
+            crate::browser_clipboard::poll(self);
             // //// Neoffice — Nora goes on reading her actions when the window is hidden (no frame is drawn then, so neither
             // the pane's pump nor `keep_up` runs): see `nora_pane::pump_hidden`. Here, with the other work that changes the
             // presentation, so that it waits for a live synthetic batch like they do.

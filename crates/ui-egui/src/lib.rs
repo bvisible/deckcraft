@@ -20,6 +20,8 @@ mod account;
 pub mod backstage;
 // //// Neoffice — our builds show our product's name (NEOFFICE_PRODUCT_NAME), upstream's otherwise (see brand.rs).
 pub mod brand;
+// //// Neoffice — the browser's read of the system clipboard for the ribbon and menu Paste.
+pub mod browser_clipboard;
 pub mod canvas;
 pub mod capture;
 pub mod control;
@@ -311,6 +313,10 @@ pub struct SlideApp {
     updates_rt: updates_ui::Runtime,
     /// Text for the system clipboard from a Copy or Cut command, handed over on the next frame.
     pending_copy: Option<String>,
+    // //// Neoffice — a ribbon or menu Paste waiting for the browser's read of the clipboard, and set while it runs once the
+    // read has arrived (crate::browser_clipboard).
+    browser_paste: Option<browser_clipboard::Pending>,
+    browser_paste_running: bool,
     /// Bounded screenshot completion slots for the control channel (egui 0.37 callbacks).
     capture: capture::Capture,
     styled: bool,

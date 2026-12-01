@@ -30,6 +30,10 @@ impl SlideApp {
             self.set_status(HOSTED_MESSAGE);
             return Err(HOSTED_MESSAGE.to_string());
         }
+        // //// Neoffice — in the browser, the system clipboard is read first, asynchronously (crate::browser_clipboard).
+        if let Some(r) = crate::browser_clipboard::start(self, id, &params) {
+            return r;
+        }
         let r = if UI_COMMANDS.iter().any(|c| c.0 == id) {
             self.run_ui(id, &params)
         // //// Neoffice — upstream's branch for `file.save` with its own `host_save` (`save_to_host`) is gone, see `Services::host_save`:
