@@ -14,10 +14,11 @@ pub type DownloadFn = Box<dyn FnMut(&str, &[u8])>;
 // `SlideApp::save_to_host`); ours takes the presentation, so the page's rules for the name and the format stay with the bridge (`apps/deckcraft-web/src/host.rs`).
 pub type HostSaveFn = Box<dyn FnMut(&mut deckcraft_engine::DocState) -> Result<(), String>>;
 // //// Neoffice — added: whether a file is a presentation the editor would open (what a hosting page that opens the
-// presentations does not let a drop bring in).
+// presentations does not let a drop bring in). Since v0.20.0 that includes PowerPoint 97-2003's `.ppt`, `.pot` and `.pps`
+// (upstream's `is_presentation_name` in `app/files.rs`): a dropped one would otherwise open beside the page's presentation.
 pub fn opens_as_presentation(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
-    [".deckcraft", ".slidecraft", ".pptx", ".potx", ".ppsx"].iter().any(|e| lower.ends_with(e))
+    [".deckcraft", ".slidecraft", ".pptx", ".potx", ".ppsx", ".ppt", ".pot", ".pps"].iter().any(|e| lower.ends_with(e))
 }
 
 /// A file the host finished reading for the request `id` from [`SlideApp::begin_external_file`].

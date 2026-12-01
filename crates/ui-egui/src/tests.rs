@@ -2766,7 +2766,7 @@ fn without_a_host_new_and_home_are_the_editors_as_upstream_has_them() {
 // //// Neoffice — what the web shell asks before it takes a file dropped on an editor whose page opens documents.
 #[test]
 fn only_a_presentation_is_a_presentation() {
-    for name in ["a.pptx", "A.PPTX", "b.potx", "c.ppsx", "d.deckcraft", "e.slidecraft"] {
+    for name in ["a.pptx", "A.PPTX", "b.potx", "c.ppsx", "d.deckcraft", "e.slidecraft", "f.ppt", "G.PPT", "h.pot", "i.pps"] {
         assert!(opens_as_presentation(name), "{name}");
     }
     for name in ["p.png", "clip.mp4", "song.mp3", "outline.txt", "notes.md", "t.xlsx"] {

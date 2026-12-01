@@ -8,8 +8,8 @@
 //! - `deckcraft:ready` (to the parent): `{ version }`, the app is listening; send the file now.
 //! - `deckcraft:open` (from the parent): `{ name, bytes, id? }`, `bytes` an `ArrayBuffer` or
 //!   `Uint8Array`. It opens like a presentation dropped on the window: `name` is the file's name with
-//!   its extension (`.pptx`, `.potx`, `.ppsx` or `.deckcraft`), which decides how it is read and what
-//!   Save writes back. Neoffice's addition: `id`, the page's own name for the file (the Drive's file id),
+//!   its extension (`.pptx`, `.potx`, `.ppsx`, `.deckcraft`, or PowerPoint 97-2003's `.ppt`, `.pot` and `.pps` since
+//!   upstream's v0.20.0), which decides how it is read and what Save writes back. Neoffice's addition: `id`, the page's own name for the file (the Drive's file id),
 //!   which Nora's pane tells Nora with each message about that presentation; a page that sends none
 //!   changes nothing.
 //! - `deckcraft:save` (to the parent): `{ name, bytes }` (a transferred `ArrayBuffer`) for every file
@@ -17,7 +17,8 @@
 //!   stores it, or offers it, by the file's extension. Save and Save As hand the presentation back in
 //!   the format it was opened in, under the name it came with: `x.pptx` (and `.potx`, `.ppsx`, each
 //!   with its own content type) goes back as a PowerPoint file, `x.deckcraft` as a DeckCraft file. A presentation made in the editor
-//!   is `<title>.pptx`.
+//!   is `<title>.pptx`, and so is one opened from a `.ppt`, `.pot` or `.pps`, which the editor reads but does not write: the page
+//!   keeps the old file and gets a new one.
 //! - `deckcraft:saved` (from the parent): `{ name, ok, error }`. Neoffice's addition: how storing
 //!   `name` went. `ok: false` marks the presentation unsaved again and says why in the status bar. A
 //!   parent that never answers leaves the presentation saved once the file has been handed over, as
@@ -129,7 +130,7 @@ impl Hosted {
         let arrived = std::mem::take(&mut *self.arrived.borrow_mut());
         for (name, bytes, id) in arrived {
             if !deckcraft_ui_egui::opens_as_presentation(&name) {
-                let why = could_not_open(&name, "it is not a presentation (.pptx, .potx, .ppsx or .deckcraft)");
+                let why = could_not_open(&name, "it is not a presentation (.pptx, .potx, .ppsx, .ppt, .pot, .pps or .deckcraft)");
                 app.set_status(why.clone());
                 self.open_failures.borrow_mut().push(why);
                 continue;
@@ -615,6 +616,26 @@ mod tests {
         app.run("file.openBytes", json!({"name": "old.slidecraft", "data": deckcraft_engine::cmd::base64_encode(&deck("deckcraft"))})).unwrap();
         app.save();
         assert_eq!(posted.borrow()[0].0, "old.pptx");
+    }
+
+    /// PowerPoint 97-2003 files open since upstream's v0.20.0, and the editor cannot write them: such a presentation goes back as a
+    /// PowerPoint package under a `.pptx` name, never as other bytes under the old file's name (the page keeps the old file).
+    #[test]
+    fn a_powerpoint_97_file_goes_back_as_a_pptx_never_under_its_own_name() {
+        for name in ["old.ppt", "old.POT", "old.pps"] {
+            assert_eq!(origin_format(name), None, "{name}");
+        }
+        let (mut app, hosted, posted) = editor();
+        hosted.receive("old-talk.ppt".into(), include_bytes!("../../../crates/ppt/tests/fixtures/old-talk.pps").to_vec(), None);
+        assert!(hosted.open_arrived(&mut app).is_empty(), "{:?}", status(&app));
+        assert_eq!(app.session.documents().len(), 1);
+        assert_eq!(active(&app).opened_from.as_deref(), Some("old-talk.ppt"));
+        app.run("slide.new", json!({})).unwrap();
+        app.save();
+        let posted = posted.borrow();
+        assert_eq!(posted.len(), 1);
+        assert!(posted[0].0.ends_with(".pptx") && posted[0].0 != "old-talk.ppt", "{}", posted[0].0);
+        assert!(is_pptx_package(&posted[0].1));
     }
 
     #[test]
