@@ -168,7 +168,8 @@ fn every_page_renders() {
         (Page::SaveAs, "Not saved yet"),
         (Page::Print, "Print Hidden Slides"),
         (Page::Export, "Create PDF Document"),
-        (Page::About, "Credits"),
+        // //// Neoffice — About has no Credits in our builds (`about` in `info.rs`): its own heading marks it. Upstream: "Credits".
+        (Page::About, "Product Information"),
     ];
     for (p, marker) in checks {
         h.state_mut().run("app.backstage", json!({"page": p.id()})).unwrap();
@@ -839,6 +840,8 @@ fn options_in_backstage_opens_preferences_and_cancel_closes_it() {
 }
 
 /// About replaces the account entry and still opens the credits dialog.
+// //// Neoffice — in our builds About links to nothing of the editor of origin: no Source on GitHub, no Credits (`about` in
+// `info.rs`); the About dialog (Help › About) still has the contributors and models.
 #[test]
 fn about_has_product_links_and_credits_without_account_controls() {
     let mut h = harness(new_app());
@@ -849,13 +852,15 @@ fn about_has_product_links_and_credits_without_account_controls() {
     h.run_steps(3);
     assert_eq!(page(&h), Some(Page::About));
     assert!(h.query_by_label("User Information").is_none());
-    assert!(h.query_by_label("Source on GitHub").is_some());
-    // //// Neoffice — no link to upstream's community (Discord) in our builds, see `about` in `info.rs`.
+    // //// Neoffice — no link to the editor of origin, nor to upstream's community (Discord), in our builds (`about` in `info.rs`).
+    assert!(h.query_by_label("Source on GitHub").is_none());
+    assert!(h.query_by_label("Credits").is_none());
     assert!(h.query_by_label("Join our community on Discord").is_none());
     assert!(h.query_all_by_label("Appearance").next().is_some());
-    click_on_page(&h, "Credits");
+    h.state_mut().run("app.about", json!({})).unwrap();
     h.run_steps(3);
     assert!(h.state().dialog.is_some());
+    assert!(h.query_all_by_label_contains("getartcraft.com").next().is_none() && h.query_by_label("Source on GitHub").is_none());
     assert!(h.query_by_label("Contributors").is_some());
     assert!(h.query_by_label("Models").is_some());
 }

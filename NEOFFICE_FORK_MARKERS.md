@@ -111,7 +111,15 @@ their own `//// Neoffice — added file` header.
   `crates/ui-egui/src/backstage/files.rs`, its Home page, which is also the start screen, and `backstage/info.rs`, its About page (upstream's, since v0.15, in place
   of Account: the user-information note that our hosted build had there went with it)): the links to
   upstream's community are not shown, for everyone who uses this build. The MCP server's instructions and
-  the `app.links` command list the project's addresses for agents, and stay as upstream has them.
+  the `app.links` command list the project's addresses for agents, and stay as upstream has them. Since 2026-12-01 no
+  link to upstream at all: the About dialog has no `getartcraft.com/apps/deckcraft` and no "Source on GitHub", and the
+  File tab's About page no Credits (upstream's contributors and models) and no "Source on GitHub" (a tester clicked it in
+  the Drive: egui opens a link in the same tab, GitHub refuses to be framed, and the browser's error replaced the editor,
+  unsaved work with it). The licence line stays. Tests in `backstage/tests.rs` (marked).
+
+- **No link opens in the editor's place** (2026-12-01; new file `apps/deckcraft-web/src/links.rs`, called at the end of
+  `WebShell::ui`): egui's hyperlinks open in the same tab unless a modifier key is held; every link a pass opens now goes
+  to a tab of its own.
 
 - **A hosting page opens the presentations** (`Services::host_owns_documents`, set by `apps/deckcraft-web/src/web.rs` after
   the editor's own blank start, so only when a page frames the editor with `?host=parent`): the editor does not bring another presentation in beside
@@ -264,6 +272,15 @@ their own `//// Neoffice — added file` header.
     `neoffice_i18n::install_prompt_words` fills with `l10n`, called by the browser build only (`apps/deckcraft-web/src/web.rs`). Without it, as in
     upstream's builds, the desktop app, the CLI and every test, the model's English stays. Drop it when upstream translates its prompts.
   Drop the tables when upstream ships a catalog; its entries win, ours fill its gaps, as GridCraft's `i18n/neoffice.rs`.
+
+- **More of the interface in the person's language** (2026-12-01, after a tester's tour): the File tab's square buttons and
+  side lists (`square_button`, `place_row` in `backstage/files.rs`: Export's Create PDF Document, Create Handouts, Change
+  File Type, Create PDF; Info's Check for Issues and Revert), the proofing language's name in the status bar and the
+  Language dialog (`display_lang_name` in `canvas/squiggles.rs`: « Anglais (États-Unis) », not upstream's own-language
+  names), the built-in layouts' names (`ribbon/home.rs`, `panels/thumbs.rs`, `canvas/context_menu.rs`), the missing-fonts
+  notice in whole sentences (`toast.rs`) and a save the hosting page refused (`could_not_save` in
+  `apps/deckcraft-web/src/host.rs`: « Impossible d'enregistrer … », as NeoDoc, NeoGrille and NeoPDF say it). 47 keys
+  added at the end of `interface_keys.rs` and the four tables (Haiku); a test in `neoffice_i18n.rs`.
 
 - **A ribbon too narrow for a tab folds its small buttons to icons** (from 2026-10-24; `widgets.rs`, `set_folded`,
   `small_button_drawn`, `small_button_tip`, and `ribbon.rs::show`): upstream's v0.14.1 reaches a group at the right of a too-wide tab

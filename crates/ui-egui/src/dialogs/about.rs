@@ -28,10 +28,9 @@ pub fn about(_app: &mut SlideApp, ui: &mut Ui) {
         ui.label(l10n("Presentations and slide shows, rebuilt from scratch in pure Rust.")); // //// Neoffice — in the person's language (l10n)
         ui.label(l10n("An open-source, clean-room project. Not affiliated with Microsoft.")); // //// Neoffice — in the person's language (l10n)
         ui.add_space(6.0);
-        // //// Neoffice — no link to upstream's community (Discord): this build's people have their own.
-        ui.hyperlink_to("getartcraft.com/apps/deckcraft", deckcraft_engine::links::APP_PAGE);
-        ui.hyperlink_to("Source on GitHub", deckcraft_engine::links::GITHUB);
-        ui.add_space(6.0);
+        // //// Neoffice — no link to upstream's community (Discord), its site (getartcraft.com/apps/deckcraft) or its source on GitHub:
+        // our builds send no one to the editor of origin, and in a page that frames the editor a link opened in its place (GitHub
+        // refuses to be framed: the browser's error replaced the editor, unsaved work with it). The licence line keeps the attribution.
         ui.label(egui::RichText::new(l10n("MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors")).size(11.0).color(t.text_faint)); // //// Neoffice — in the person's language (l10n)
     });
 }

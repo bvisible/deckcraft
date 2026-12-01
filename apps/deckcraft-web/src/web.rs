@@ -225,6 +225,8 @@ impl eframe::App for WebShell {
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.app.ui(ui);
+        // //// Neoffice — a link opened this pass goes to a tab of its own: in the page's frame it replaced the editor (links.rs).
+        crate::links::open_beside(ui.ctx());
         // //// Neoffice — the hosting page hears when unsaved changes appear or go away.
         if let Some(bridge) = &self.bridge {
             bridge.after_frame(&mut self.app);

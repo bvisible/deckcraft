@@ -259,13 +259,9 @@ pub(super) fn about(app: &mut SlideApp, ui: &mut Ui) {
             });
             dim(ui, &crate::dialogs::version_line());
             dim(ui, "Open source under MIT OR Apache-2.0. Not affiliated with Microsoft.");
-            ui.add_space(14.0);
-            // //// Neoffice — our builds show our product's name (NEOFFICE_PRODUCT_NAME), upstream's otherwise.
-            if task(ui, Icon::Help, "Credits", "Credits", &format!("The people and models who built {}.", crate::brand::name()), true) {
-                let _ = app.run("app.about", json!({}));
-            }
-            // //// Neoffice — no link to upstream's community (Discord): this build's people have their own.
-            ui.hyperlink_to("Source on GitHub", deckcraft_engine::links::GITHUB);
+            // //// Neoffice — no Credits (upstream's contributors and models) and no link to upstream's source on GitHub or its community
+            // (Discord): our builds send no one to the editor of origin, and in a page that frames the editor the GitHub link opened in
+            // the editor's place (GitHub refuses to be framed: the browser's error replaced it, unsaved work with it).
         });
         ui.add_space(40.0);
         ui.vertical(|ui| {
