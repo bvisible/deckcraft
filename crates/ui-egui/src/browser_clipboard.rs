@@ -41,7 +41,7 @@ pub struct Pending {
 }
 
 /// Said when the browser did not read the clipboard and nothing was pasted.
-pub const CLIPBOARD_REFUSED: &str = "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).";
+pub const CLIPBOARD_REFUSED: &str = "Paste with Ctrl+V (⌘V on a Mac): the browser did not let the editor read the clipboard.";
 
 /// Start the browser's read for a Paste with no text (not a Paste of slides). `Some` when the
 /// command now waits for the read (it runs from [`poll`]).

@@ -1301,8 +1301,8 @@ pub(super) const TABLE: &[(&str, &str)] = &[
         "Diese Präsentation wird von der Seite aus geöffnet, auf der der Editor eingebettet ist.",
     ),
     (
-        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
-        "Der Browser hat dem Editor nicht erlaubt, die Zwischenablage zu lesen. Fügen Sie mit Ctrl+V (⌘V auf dem Mac) ein.",
+        "Paste with Ctrl+V (⌘V on a Mac): the browser did not let the editor read the clipboard.",
+        "Fügen Sie mit Ctrl+V (⌘V auf dem Mac) ein: Der Browser hat dem Editor nicht erlaubt, die Zwischenablage zu lesen.",
     ),
     ("Presentation", "Präsentation"),
     (

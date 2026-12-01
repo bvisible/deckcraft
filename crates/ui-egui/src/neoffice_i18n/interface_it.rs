@@ -1292,8 +1292,8 @@ pub(super) const TABLE: &[(&str, &str)] = &[
     ("Nora", "Nora"),
     ("This presentation is opened from the page that hosts the editor.", "Questa presentazione è aperta dalla pagina che ospita l'editor."),
     (
-        "The browser did not let the editor read the clipboard. Paste with Ctrl+V (⌘V on a Mac).",
-        "Il browser non ha consentito all'editor di leggere gli appunti. Incolla con Ctrl+V (⌘V su Mac).",
+        "Paste with Ctrl+V (⌘V on a Mac): the browser did not let the editor read the clipboard.",
+        "Incolli con Ctrl+V (⌘V su Mac): il browser non ha consentito all'editor di leggere gli appunti.",
     ),
     ("Presentation", "Presentazione"),
     (
