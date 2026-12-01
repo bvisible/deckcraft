@@ -141,6 +141,15 @@ pub fn l10n_in(lang: Lang, english: &str) -> &str {
     index.get(english).and_then(|i| lang.interface().get(*i)).map_or(english, |(_, word)| *word)
 }
 
+/// The prompts the renderer draws in empty placeholders ("Click to add title"…), in the person's language from now on
+/// (`deckcraft_render::set_prompt_words`). The browser build calls it once; the desktop app and the tests keep the model's English.
+pub fn install_prompt_words() {
+    fn words(english: &'static str) -> &'static str {
+        l10n(english)
+    }
+    deckcraft_render::set_prompt_words(words);
+}
+
 /// Makes the calling test speak `lang` ([`Lang::system`]) until the returned guard is dropped.
 #[cfg(test)]
 pub(crate) fn speak_in_tests(lang: Lang) -> impl Drop {
@@ -596,6 +605,25 @@ mod tests {
             }
         }
         assert!(GERMAN.iter().all(|(_, word)| !word.contains('ß')), "Swiss German writes ss");
+    }
+
+    /// The prompts of empty placeholders, which the renderer draws from the model's English, are interface strings with their words.
+    #[test]
+    fn the_prompts_of_empty_placeholders_are_drawn_in_the_person_s_language() {
+        use deckcraft_model::PhType;
+        install_prompt_words();
+        let kinds = [PhType::Title, PhType::SubTitle, PhType::Body, PhType::Chart, PhType::Table, PhType::Diagram, PhType::Media, PhType::Picture];
+        for lang in [Lang::Fr, Lang::De, Lang::It, Lang::Es] {
+            let _speak = speak_in_tests(lang);
+            for kind in kinds {
+                let english = kind.prompt();
+                assert_ne!(deckcraft_render::prompt_words(english), english, "{}: {english:?}", lang.code());
+            }
+        }
+        let _speak = speak_in_tests(Lang::Fr);
+        assert_eq!(deckcraft_render::prompt_words(PhType::Title.prompt()), "Cliquez pour ajouter un titre");
+        drop(_speak);
+        assert_eq!(deckcraft_render::prompt_words(PhType::Title.prompt()), "Click to add title", "tests speak English");
     }
 
     #[test]

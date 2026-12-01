@@ -15,7 +15,7 @@ pub(crate) fn prompt_body(rctx: &Ctx, s: &Shape, kind: PhType) -> TextBody {
     if matches!(rctx.owner, resolve::Owner::Layout | resolve::Owner::Master) {
         return TextBody::default();
     }
-    let txt = kind.prompt();
+    let txt = crate::prompt_words(kind.prompt()); // //// Neoffice — in the person's language when the interface installed its words
     if txt.is_empty() || kind.is_footer_kind() {
         return TextBody::default();
     }

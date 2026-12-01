@@ -26,6 +26,8 @@ pub fn start() {
     if let Some(tag) = param("lang").or_else(|| param("locale")) {
         deckcraft_ui_egui::neoffice_i18n::set_page_language(&tag);
     }
+    // //// Neoffice — the prompts of empty placeholders ("Click to add title"…) in that language too: the renderer draws them.
+    deckcraft_ui_egui::neoffice_i18n::install_prompt_words();
     wasm_bindgen_futures::spawn_local(async {
         let Some(document) = web_sys::window().and_then(|w| w.document()) else {
             log::error!("no document");

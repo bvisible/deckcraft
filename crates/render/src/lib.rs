@@ -60,6 +60,22 @@ pub use table::cell_rects as table_cell_rects;
 pub use table::row_heights as table_row_heights;
 pub use transition::{SlideParts, composite_transition, render_transition};
 
+// //// Neoffice — the prompts of empty placeholders ("Click to add title"…) in the person's language. DeckCraft has no string
+// catalog: the model's English (`PhType::prompt`) is drawn as it is. The interface installs its translation once
+// (`deckcraft_ui_egui::neoffice_i18n::install_prompt_words`, called by the browser build); without it, as in upstream's builds,
+// every test and the CLI, nothing changes. Drop it when upstream translates its prompts.
+static PROMPT_WORDS: std::sync::OnceLock<fn(&'static str) -> &'static str> = std::sync::OnceLock::new();
+
+// //// Neoffice — see `PROMPT_WORDS`: the first call wins.
+pub fn set_prompt_words(words: fn(&'static str) -> &'static str) {
+    let _ = PROMPT_WORDS.set(words);
+}
+
+// //// Neoffice — see `PROMPT_WORDS`: a prompt as the renderer draws it.
+pub fn prompt_words(english: &'static str) -> &'static str {
+    PROMPT_WORDS.get().map_or(english, |words| words(english))
+}
+
 mod geometry;
 mod opts;
 mod raster;
