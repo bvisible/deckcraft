@@ -111,6 +111,9 @@ fn palette_items(session: &deckcraft_engine::Session, q: &str) -> Vec<(String, S
             crate::UI_COMMANDS
                 .iter()
                 .filter(|c| !deckcraft_engine::cmd::needs_arguments(c.3))
+                // //// Neoffice — no Check for Updates… in the browser: the page is the update (the command only says so), and nothing
+                // of upstream's updater is in a web build.
+                .filter(|c| !(cfg!(target_arch = "wasm32") && c.0 == "app.checkUpdates"))
                 .map(|c| (c.0.to_string(), crate::brand::label(c.1).to_string(), c.2)),
         )
         // //// Neoffice — the names in the person's language (l10n): the search finds a command by what the person reads,

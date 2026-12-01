@@ -10,9 +10,19 @@ At the next upstream merge, `grep -rn "////"` in the source plus this file give 
 picture of what is ours and why.
 
 - **Upstream**: `storytold/deckcraft`, branch `main`.
-- **Base of the divergence**: `7cc73ab1895ed2e30c8afbcada20c70b9ea0a440`, the tag `v0.18.1`, merged on 2026-11-12
-  (before: `ee39ff67816d0039143ec7c98ea604cefe0cd2e5`, the tag `v0.14.1`, merged on 2026-11-02; `b47195feec0f0fe4220d8943ad1c8add5dad8072`, the tag `v0.10.0`, merged on 2026-10-24; `fe510bdac68118f2c9a714e69d0ff572e3f9a0c7`,
+- **Base of the divergence**: `99f845c691382f9d6e38d224cd19b617ac49096d`, the tag `v0.20.0`, merged on 2026-12-01
+  (before: `7cc73ab1895ed2e30c8afbcada20c70b9ea0a440`, the tag `v0.18.1`, merged on 2026-11-12; `ee39ff67816d0039143ec7c98ea604cefe0cd2e5`, the tag `v0.14.1`, merged on 2026-11-02; `b47195feec0f0fe4220d8943ad1c8add5dad8072`, the tag `v0.10.0`, merged on 2026-10-24; `fe510bdac68118f2c9a714e69d0ff572e3f9a0c7`,
   the tag `v0.9.0`, merged on 2026-10-22; and `688c7ef592c901ca4541c25e210c1b302e4dc066`, the tag `v0.6.1`, where `version-15` was cut on 2026-10-13).
+  The v0.20.0 merge (274 upstream commits; the tag is a release commit off upstream's `main`, whose common ancestor with us is now
+  `274ec864`: the tag only moves the workspace version from 0.19.0 to 0.20.0, which `Cargo.toml` marks): upstream opens PowerPoint 97-2003
+  files (`.ppt`, `.pot`, `.pps`, new crate `crates/ppt`), decodes video in Rust (`craft-video`: H.264, HEVC, VP9, AV1; `crates/hevc` gone),
+  reads WMF/EMF through `craft-metafile`, moved the PPTX reader and writer, OPC, CFB and DrawingML to craft-libs, hosts the craft-ui
+  framework runtime in the window (`framework.rs`: Escape, Tab and the clipboard events, the quit path), says "Diagram" and "Decorative
+  Text" where it said SmartArt and WordArt, and adds a desktop update check (`craft-update`, native only). 21 files conflicted:
+  ours kept where it carries our behaviour (the bridge, the l10n calls, the hosted filters), upstream's code taken everywhere else; upstream's
+  `ComboBox` calls moved from `craft_ui` to `egui` under our l10n calls. No command was added or removed (382 engine and interface
+  commands before and after); `insert.smartArt`, `insert.wordArt`, the `smartArt.*` commands and three `format.text*` commands
+  changed their labels (Diagram, Decorative Text), `format.font` takes `eastAsia` and `complexScript`, and `shape.merge` refuses a shape in a group.
   The v0.18.1 merge (287 upstream commits, one merge; the common ancestor with upstream's `main` is `2127bd1b`, whose tree is the tag's):
   upstream ships its own host bridge (`craft-web-host`, v0.16.0) and a page API (`window.deckcraft`, `craft-web-api`, v0.17.0), a Presenter View in a
   second browser window (v0.15), an About page in place of Account, and many bounded-input fixes. 12 files conflicted: ours kept
@@ -66,6 +76,10 @@ their own `//// Neoffice — added file` header.
   - **A file the page sent that can't be opened is said back** (`deckcraft:failed {error}`, the message the contract
     has for an editor that couldn't start): no bytes to read, a name that isn't a presentation's (it is not inserted
     into the presentation the editor has), or a file the editor can't read. The editor stays on what it had.
+  - **PowerPoint 97-2003 files** (since the v0.20.0 merge): the page may send a `.ppt`, `.pot` or `.pps`, which upstream's
+    `crates/ppt` reads; the editor does not write them, so Save hands the presentation back as `<title>.pptx`, a new file, never other
+    bytes under the old file's name (`save_target`, test `a_powerpoint_97_file_goes_back_as_a_pptx_never_under_its_own_name`). The Drive
+    of the Suite lists only `.pptx` for this editor today; to open `.ppt` there it has to list it as an import (its `save_as` is then the `.pptx`).
   - In host mode the editor starts on a blank presentation (what `?blank` opens), not on the sample
     deck, and the blank one makes way when a file opened from bytes (the page's) is there.
   - The page's file (`deckcraft:open`) waits in the bridge and opens at the start of the next frame through
@@ -113,7 +127,8 @@ their own `//// Neoffice — added file` header.
   says Save, not Download. The Quick Access Toolbar (upstream's since v0.8, `qat.rs`, which has Home by default) leaves
   out Home, New and Open, in the bar and in its Customize menu, without changing the person's toolbar. The command
   palette does not list them (`menus.rs`). A presentation dropped on the editor is not taken (`opens_as_presentation`,
-  asked by `apps/deckcraft-web/src/web.rs`, which cancels the request it began). The file the page hands over opens
+  asked by `apps/deckcraft-web/src/web.rs`, which cancels the request it began; since the v0.20.0 merge it names `.ppt`, `.pot` and `.pps` too,
+  which upstream now opens). The file the page hands over opens
   without `run` (see the bridge). Six tests in `crates/ui-egui/src/tests.rs` and one in `apps/deckcraft-web/src/host.rs`; since the v0.18.1 merge a sweep
   (`no_command_opens_creates_or_closes_a_presentation_in_an_editor_a_page_hosts`) runs every command of the engine and of the interface in a hosted editor and
   checks that the page's presentation stays the only one, in one window, and that the File tab never lands on Home, New or Open: a command that upstream adds
@@ -240,6 +255,14 @@ their own `//// Neoffice — added file` header.
   of the Suite sets to the person's language, read by `apps/deckcraft-web/src/web.rs`), then the system's or the
   browser's; English otherwise. Tests speak English unless they ask (`speak_in_tests`). Still English: the engine's
   messages, and words made at run time from data (a theme's or a layout's name).
+  Since the v0.20.0 merge upstream says "Diagram" and "Decorative Text" where it said SmartArt and WordArt: those nine keys were renamed in
+  place (`interface_keys.rs` and the four tables, words made by Haiku), and the new words were added at the end (the Diagram Design tab,
+  Preferences' "Interface size:", the pictures of every slide in Save As, the prompts of empty placeholders). The thumbnail menu's Hide
+  Slide and Show Slide go through `l10n` too.
+  - **The prompts of empty placeholders** ("Click to add title", "Click to add text"…, `PhType::prompt` in `crates/model`) are drawn by the
+    renderer, below the interface: `crates/render/src/lib.rs` has a hook (`set_prompt_words`, `prompt_words`, used by `text_draw.rs`) that
+    `neoffice_i18n::install_prompt_words` fills with `l10n`, called by the browser build only (`apps/deckcraft-web/src/web.rs`). Without it, as in
+    upstream's builds, the desktop app, the CLI and every test, the model's English stays. Drop it when upstream translates its prompts.
   Drop the tables when upstream ships a catalog; its entries win, ours fill its gaps, as GridCraft's `i18n/neoffice.rs`.
 
 - **A ribbon too narrow for a tab folds its small buttons to icons** (from 2026-10-24; `widgets.rs`, `set_folded`,
@@ -300,7 +323,14 @@ their own `//// Neoffice — added file` header.
   CI's `--locked` builds; at the v0.10.0 merge git's own merge of the lock kept them, and gave upstream's lock plus
   these 33 lines, nothing else; at the v0.14.1 merge upstream's lock was taken and `cargo metadata` added the same packages back,
   with `craft-nora` and `craft-nora-ui` still at `4d7eea6` and no other change; at the v0.18.1 merge git merged the lock without a conflict: upstream's
-  (`craft-audio`, `craft-web-api`, `craft-web-host`, the four codecs it moved to craft-libs gone) plus ours, `--locked` builds pass).
+  (`craft-audio`, `craft-web-api`, `craft-web-host`, the four codecs it moved to craft-libs gone) plus ours, `--locked` builds pass;
+  at the v0.20.0 merge upstream's lock was taken and cargo added `craft-nora` and `craft-nora-ui` back at `ffba833`, nothing else).
+- `Cargo.lock`, security (v0.20.0 merge, 2026-12-01): `url` 2.5.8 → 2.5.9 (RUSTSEC-2026-0592, with `form_urlencoded` 1.2.3), by
+  `cargo update -p url --precise 2.5.9`; `url` is in native builds only (egui-winit's `webbrowser`, craft-ui's platform crate), never in the
+  browser build. `zip`: the browser build has only `zip` 9.1.0 (through `craft-deckcraft-format`, `craft-zip` and `craft-opc`), past the
+  9.0.5 that fixes GHSA-m665-v7pm-7grj; upstream's own crates keep `zip` 3.0.0 as a dev-dependency (tests that build or rewrite packages:
+  `deckcraft-engine`, `-format`, `-pptx`, `-cli`), which no build ships and which no 3.x release fixes (`cargo update -p zip` cannot reach 9),
+  so it stays as upstream has it. `curve25519-dalek` is not in the graph.
 
 ## Upstream files left as they are
 
@@ -308,6 +338,13 @@ their own `//// Neoffice — added file` header.
   through the API, like upstream's other workflows (they need upstream's signing, Nix's action, and a weekly Windows
   runner). `.github/dependabot.yml`: Dependabot's version updates do not run on a fork unless someone turns them on,
   which this fork does not do (they would open pull requests; this fork has one branch).
+- The workflows v0.20.0 brought are disabled through the API right after the push of the merge: `notify-services.yml` (on every
+  release event, which our `neoffice-web.yml` makes, it would call upstream's craft-common-actions to tell ArtCraft's services, with a
+  secret this fork does not have), `nightly.yml`, `nightly-macos.yml` and `nightly-sign.yml` (upstream's nightly channel and its signing),
+  and `lockfile.yml` (its `actions.lock` check). `.github/actionlint.yaml`, `actions.lock` and the nightly signing key and policy do nothing here.
+- **Check for Updates… is not in the browser's command palette** (`crates/ui-egui/src/menus.rs`, `palette_items`): upstream's updater
+  (`craft-update`, v0.20.0's update check of the desktop app) is not in a web build, where the command only said to reload the page.
+  The desktop app keeps it.
 - `.github/workflows/house-rules.yml` (upstream's, since v0.16): checks `AGENTS.md` and `CLAUDE.md` through craft-common-actions on a push to
   `main` or a pull request, neither of which this fork has, so it never runs here. Left as it is.
 - `.github/workflows/sonarcloud.yml`, `sonar-project.properties` and `.coderabbit.yaml` (upstream's, since v0.10.0):
