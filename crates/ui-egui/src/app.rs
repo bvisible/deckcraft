@@ -142,7 +142,11 @@ impl SlideApp {
     }
 
     pub fn set_status(&mut self, msg: impl Into<String>) {
-        self.status = Some((msg.into(), now_ms()));
+        // //// Neoffice — a change refused in a presentation open for reading only is said in the person's words, whoever
+        // asked for it: typing and dragging on the slide do not come through `run`.
+        let msg = msg.into();
+        let refused = msg.contains(deckcraft_engine::cmd::VIEW_ONLY);
+        self.status = Some((if refused { commands::FOR_READING_ONLY.to_string() } else { msg }, now_ms()));
     }
 
     /// Turn on the automatic check for a newer release at start-up (desktop shell only; tests and

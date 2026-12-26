@@ -880,6 +880,11 @@ mod tests {
             hosted.arrived.borrow_mut().push((name.into(), deck("pptx"), None));
             hosted.open_arrived(&mut app);
             let _ = app.run("slide.new", json!({}));
+            if only {
+                // Typing on the slide goes to the engine without `run`: its refusal is said in the same words.
+                let refused = app.session.execute("text.insert", &json!({"text": "x"})).expect_err("typing").to_string();
+                app.set_status(refused);
+            }
             let shown = status(&app).unwrap_or_default().to_string();
             (active(&app).doc.slides.len(), unsaved(&app), shown)
         };

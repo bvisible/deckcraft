@@ -4,10 +4,10 @@ use super::{SlideApp, UI_COMMANDS, Value, ViewMode, backstage, dialogs, doc_wind
 // //// Neoffice — the commands a hosting page keeps for itself (see `run`).
 use super::{backstage_leaves_the_page, hidden_from_a_host};
 
-// //// Neoffice — added: what the status bar says when the editor leaves a command to the hosting page.
 // //// Neoffice — what the status bar says when a change is refused in a presentation open for reading only.
 pub(crate) const FOR_READING_ONLY: &str = "This presentation is open for reading only: you can't change it.";
 
+// //// Neoffice — added: what the status bar says when the editor leaves a command to the hosting page.
 pub(super) const HOSTED_MESSAGE: &str = "This presentation is opened from the page that hosts the editor.";
 
 fn grid_options_touched(p: &Value) -> bool {
@@ -54,8 +54,6 @@ impl SlideApp {
                 }
             }
             Ok(_) => {}
-            // //// Neoffice — a change refused in a presentation open for reading only, in the person's words.
-            Err(e) if e.contains(deckcraft_engine::cmd::VIEW_ONLY) => self.set_status(FOR_READING_ONLY),
             Err(e) => self.set_status(e.clone()),
         }
         self.drain_requests();
