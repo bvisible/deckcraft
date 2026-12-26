@@ -92,8 +92,18 @@ impl CommandSpec {
         })
     }
 
+    // //// Neoffice — see `Session::view_only`. What an input method types is no undo step of its own; choosing shapes in the
+    // Selection pane is one, and changes nothing.
+    /// Whether the command is refused because the presentation is open for reading only.
+    pub fn refused_for_reading(&self, s: &Session) -> bool {
+        s.view_only
+            && (self.undoable || matches!(self.id, "text.compose" | "text.commit" | "text.deleteSurrounding"))
+            && self.id != "selection.select"
+    }
+
     pub fn info(&self, s: &Session) -> CommandInfo {
-        let e = (self.enabled)(s);
+        // //// Neoffice — see `refused_for_reading`.
+        let e = if self.refused_for_reading(s) { Err(VIEW_ONLY.into()) } else { (self.enabled)(s) };
         CommandInfo {
             id: self.id,
             label: self.label,
@@ -105,6 +115,10 @@ impl CommandSpec {
         }
     }
 }
+
+// //// Neoffice — see `Session::view_only`.
+/// Why a command that changes the presentation is refused while it is open for reading only.
+pub const VIEW_ONLY: &str = "this presentation is open for reading only";
 
 pub fn always(_: &Session) -> std::result::Result<(), String> {
     Ok(())

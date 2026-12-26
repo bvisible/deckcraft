@@ -1558,4 +1558,5 @@ pub(super) const TABLE: &[(&str, &str)] = &[
     ("{a}, {b} and {c}", "{a}, {b} e {c}"),
     ("{a}, {b}, {c} and {n} more", "{a}, {b}, {c} e altri {n}"),
     ("Couldn't save {name}: {error}", "Impossibile salvare {name}: {error}"),
+    ("This presentation is open for reading only: you can't change it.", "Questa presentazione è aperta in sola lettura: non può modificarla."),
 ];

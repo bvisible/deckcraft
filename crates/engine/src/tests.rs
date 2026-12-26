@@ -7639,3 +7639,34 @@ fn shape_adjust_and_quick_style_reject_invalid_index() {
     assert_eq!(s.doc().unwrap().shape(id).unwrap().style, before.style);
     s.execute("shape.adjust", &json!({"value": 0.4})).unwrap();
 }
+
+// //// Neoffice — `Session::view_only`: the page opened the presentation for a person who may only read it.
+#[test]
+fn a_presentation_open_for_reading_only_is_never_changed() {
+    let mut s = session();
+    s.execute("slide.new", &json!({"title": "Plan"})).unwrap();
+    s.active_mut().unwrap().saved_doc = s.doc().unwrap().doc.clone();
+    let before = s.doc().unwrap().doc.clone();
+    s.view_only = true;
+    for (id, params) in [
+        ("slide.new", json!({})),
+        ("slide.delete", json!({"index": 0})),
+        ("shape.insert", json!({"preset": "rect"})),
+        ("text.compose", json!({"text": "x"})),
+        ("text.commit", json!({"text": "x"})),
+    ] {
+        let error = s.execute(id, &params).expect_err(id).to_string();
+        assert!(error.contains(cmd::VIEW_ONLY), "{id}: {error}");
+        assert!(std::sync::Arc::ptr_eq(&s.doc().unwrap().doc, &before), "{id}");
+    }
+    assert!(!find_command("slide.new").unwrap().info(&s).enabled, "greyed");
+    // Moving through the slides and choosing shapes stay, and nothing is ever left to save.
+    for (id, params) in
+        [("slide.go", json!({"index": 0})), ("slide.go", json!({"index": 1})), ("edit.selectAll", json!({})), ("edit.copy", json!({}))]
+    {
+        s.execute(id, &params).unwrap_or_else(|e| panic!("{id}: {e}"));
+        assert!(!s.doc().unwrap().is_dirty(), "{id}");
+    }
+    s.view_only = false;
+    s.execute("slide.new", &json!({})).unwrap();
+}

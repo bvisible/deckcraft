@@ -73,7 +73,8 @@ pub fn known(id: &str) -> bool {
 
 pub fn enabled(app: &SlideApp, id: &str) -> bool {
     match deckcraft_engine::find_command(id) {
-        Some(c) => (c.enabled)(&app.session).is_ok(),
+        // //// Neoffice — and not refused in a presentation open for reading only.
+        Some(c) => !c.refused_for_reading(&app.session) && (c.enabled)(&app.session).is_ok(),
         None => crate::UI_COMMANDS.iter().any(|c| c.0 == id),
     }
 }

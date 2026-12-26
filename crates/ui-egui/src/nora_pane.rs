@@ -298,7 +298,8 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
     outputs.extend(incoming(app));
     let lang = app.nora.lang;
     app.nora.panel.labels = labels(lang);
-    app.nora.panel.pane_words = pane_words(lang);
+    let filed = app.session.active().is_some_and(|d| named_file(app, d.uid).is_some());
+    app.nora.panel.pane_words = pane_words(lang, filed);
     app.nora.panel.activity_words = activity_words(lang);
     app.nora.panel.voice_words = voice_words(lang);
     app.nora.panel.resume_words = resume_words(lang);
@@ -458,8 +459,7 @@ fn run_document(app: &mut SlideApp, kind: &DocActionKind) -> Result<Value, Strin
             return Err(guard::refusal(&what_ran(kind), &found));
         }
         // An action that changed nothing (no undo step, the same presentation) says so, and leaves nothing to undo: the
-        // conversation then keeps nothing to undo for it either (craft-nora from 9d28340, which `Cargo.toml` pins). A
-        // list (a batch's results) can't carry it: kept with no step, as the conversation keeps it.
+        // conversation then keeps nothing to undo for it either (craft-nora from 9d28340, which `Cargo.toml` pins).
         let unchanged = steps == 0 && Arc::ptr_eq(&after, &before.doc) && result.as_mut().is_ok_and(say_unchanged);
         if !unchanged {
             app.nora.changes.push(Change { uid: before.uid, steps, after });
@@ -479,7 +479,8 @@ fn what_ran(kind: &DocActionKind) -> String {
 }
 
 /// Marks an answer as having changed nothing (`"changed": false`) when it can carry the mark: an object, or no answer
-/// at all, which becomes `{"changed": false}`. A list (a batch's results, a gallery) can't.
+/// at all, which becomes `{"changed": false}`. A list (a batch's results, a gallery) goes under `results`, as in GridCraft:
+/// a batch that only read used to leave the pane a change to undo.
 fn say_unchanged(value: &mut Value) -> bool {
     match value {
         Value::Object(map) => {
@@ -488,6 +489,10 @@ fn say_unchanged(value: &mut Value) -> bool {
         }
         Value::Null => {
             *value = json!({"changed": false});
+            true
+        }
+        Value::Array(results) => {
+            *value = json!({"results": std::mem::take(results), "changed": false});
             true
         }
         _ => false,
@@ -1130,17 +1135,23 @@ fn labels(lang: Lang) -> NoraLabels {
 }
 
 /// The close button, the greeting and the ready requests of an empty page, in the person's language.
-fn pane_words(lang: Lang) -> PaneWords {
+/// The last request, to file the open file with a customer or a project, is offered only when the page named that file
+/// (`filed`): Nora files what is in the Drive, and without its name the request can only fail.
+fn pane_words(lang: Lang, filed: bool) -> PaneWords {
+    let mut suggestions = vec![
+        tr(lang, "Summarise this presentation").to_string(),
+        tr(lang, "Suggest a title for each slide").to_string(),
+        tr(lang, "Improve the wording of the slides").to_string(),
+    ];
+    if filed {
+        suggestions.push(tr(lang, "File it with a customer or a project").to_string());
+    }
     PaneWords {
         // Close and Cancel are words of the interface, translated there.
         close: l10n_in(lang, "Close").to_string(),
         undo_change: tr(lang, "Undo this change").to_string(),
         greeting: tr(lang, "How can I help?").to_string(),
-        suggestions: vec![
-            tr(lang, "Summarise this presentation").to_string(),
-            tr(lang, "Suggest a title for each slide").to_string(),
-            tr(lang, "Improve the wording of the slides").to_string(),
-        ],
+        suggestions,
     }
 }
 
@@ -1830,12 +1841,13 @@ mod tests {
         );
         assert_eq!(activity.reading, "Nora is reading the presentation…");
         assert_eq!(activity.writing, "Nora is editing the presentation…");
-        let pane = pane_words(Lang::En);
+        let pane = pane_words(Lang::En, true);
         assert_eq!((pane.close.as_str(), pane.undo_change.as_str(), pane.greeting.as_str()), ("Close", "Undo this change", "How can I help?"));
-        assert_eq!(pane.suggestions.len(), 3, "three ready requests at most");
+        assert_eq!(pane.suggestions.len(), 4, "with a file the page named");
+        assert_eq!(pane_words(Lang::En, false).suggestions.len(), 3, "nothing to file without one");
 
         let words = |lang: Lang| -> Vec<String> {
-            let (pane, activity, voice) = (pane_words(lang), activity_words(lang), voice_words(lang));
+            let (pane, activity, voice) = (pane_words(lang, true), activity_words(lang), voice_words(lang));
             let mut all = vec![pane.close, pane.undo_change, pane.greeting];
             all.extend(pane.suggestions);
             all.extend([activity.thinking, activity.reading, activity.writing, activity.handing]);
@@ -1871,6 +1883,7 @@ mod tests {
                 "Résumer cette présentation",
                 "Proposer un titre pour chaque diapositive",
                 "Améliorer la formulation des diapositives",
+                "Classer chez un client ou sur un projet",
                 "Nora réfléchit…",
                 "Nora lit la présentation…",
                 "Nora modifie la présentation…",
@@ -2672,9 +2685,13 @@ mod tests {
         let typed = run(&mut a, type_text("Hi", false)).unwrap();
         assert!(typed.get("changed").is_none(), "{typed}");
         assert_eq!(a.nora.changes.len(), 2, "the two changes are Nora's to undo");
-        // A batch answers its list of results as before.
+        // A batch that only read says so too, its results kept, and leaves nothing to undo.
         let batch = run(&mut a, DocActionKind::Batch { commands: vec![call("slide.inspect", json!({}))] }).unwrap();
-        assert!(batch.is_array(), "{batch}");
+        assert_eq!(batch["changed"], false, "{batch}");
+        assert_eq!(batch["results"].as_array().map(Vec::len), Some(1), "{batch}");
+        assert_eq!(a.nora.changes.len(), 2, "a reading leaves nothing to undo");
+        let batch = run(&mut a, DocActionKind::Batch { commands: vec![call("slide.new", json!({}))] }).unwrap();
+        assert!(batch.is_array(), "one that changed something answers its list as before: {batch}");
     }
 
     /// A slide with no free strip keeps the place the new box had: across the middle.
@@ -2904,5 +2921,26 @@ mod tests {
         run(&mut a, select("bi", 1)).unwrap();
         run(&mut a, execute("format.bold", json!({}))).unwrap();
         assert_eq!(shape_text(&a, 0, 1), "Hello big world");
+    }
+
+    /// To file the document with a customer or a project is offered when the page named its file, and only then: without
+    /// it Nora has nothing to file. One click asks her, and does nothing else.
+    #[test]
+    fn filing_is_offered_for_a_file_the_page_named() {
+        const REQUEST: &str = "File it with a customer or a project";
+        let (services, outbox, _inbox) = connected();
+        let mut a = app(services);
+        a.run("ui.nora", json!({"on": true})).unwrap();
+        let mut h = harness(a);
+        h.run_steps(4);
+        assert!(h.query_by_label(REQUEST).is_none(), "no file named");
+        let uid = h.state().session.active().unwrap().uid;
+        name_file(h.state_mut(), uid, Some("3fcaa7893c"));
+        h.run_steps(4);
+        h.get_by_label(REQUEST).click();
+        h.run_steps(4);
+        let calls = take(&outbox);
+        assert_eq!(calls.len(), 1, "{calls:?}");
+        assert_eq!(calls[0].body["message"], REQUEST);
     }
 }

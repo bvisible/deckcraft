@@ -1475,4 +1475,5 @@ pub(super) const KEYS: &[&str] = &[
     "{a}, {b} and {c}",
     "{a}, {b}, {c} and {n} more",
     "Couldn't save {name}: {error}",
+    "This presentation is open for reading only: you can't change it.",
 ];

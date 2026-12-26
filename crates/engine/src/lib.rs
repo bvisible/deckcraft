@@ -522,6 +522,11 @@ pub struct Session {
     next_loaded: u64,
     /// Compositions the application settled itself (see [`Session::composition_settles`]).
     composition_settles: u64,
+    // //// Neoffice — the page that frames the editor opened the presentation for a person who may only read it (a file shared
+    // for viewing): upstream has no such state (its Reading View is a show).
+    /// The presentation is open for reading only: every command that would change it is refused ([`cmd::VIEW_ONLY`]).
+    /// Host code sets it; no command does.
+    pub view_only: bool,
 }
 
 impl Default for Session {
@@ -556,6 +561,7 @@ impl Session {
             loaded: vec![],
             next_loaded: 0,
             composition_settles: 0,
+            view_only: false, // //// Neoffice — see the field.
         }
     }
     /// Hand over a presentation read on another thread ([`cmd::file::read_presentation_file`]);
@@ -650,6 +656,10 @@ impl Session {
         if self.depth == 0 && (spec.journal || spec.undoable) && !matches!(id, "text.compose" | "text.commit") {
             self.settle_composition();
         }
+        // //// Neoffice — open for reading only (`Session::view_only`), before the check a command that names its shapes passes.
+        if spec.refused_for_reading(self) {
+            return Err(EngineError::Disabled(id.into(), cmd::VIEW_ONLY.into()));
+        }
         if let Err(e) = (spec.enabled)(self) {
             // A command told which shapes to act on doesn't depend on what is selected.
             let named = (e == cmd::NOTHING_SELECTED || e == cmd::SELECT_TWO || e == cmd::merge::IN_GROUP)
@@ -684,6 +694,22 @@ impl Session {
                 return Err(e);
             }
         };
+        // //// Neoffice — the last guard of a presentation open for reading only: a command that says it changes nothing and
+        // did has it put back, and is refused; one that only wrote the same presentation again leaves it unchanged.
+        if outer
+            && self.view_only
+            && let (Some((uid, old, sel)), Some(st)) = (&before, self.active_mut())
+            && st.uid == *uid
+            && !Arc::ptr_eq(old, &st.doc)
+        {
+            let changed = **old != *st.doc;
+            st.doc = old.clone();
+            st.revision += 1;
+            if changed {
+                st.selection = sel.clone();
+                return Err(EngineError::Disabled(id.into(), cmd::VIEW_ONLY.into()));
+            }
+        }
         if let Some(st) = self.active_mut() {
             clamp_selection(st);
         }

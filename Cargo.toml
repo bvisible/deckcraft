@@ -133,8 +133,10 @@ arboard = { version = "3.6", default-features = false }
 # //// Neoffice — ffba833 (01.12.2026): craft-libs with upstream's main merged (d73e274); the two Nora crates are 8fe8f1f's,
 # they build with the egui of this merge (storytold/egui b9770908, one egui 0.37.0) and do not depend on craft-ui. The other
 # craft-libs crates stay at upstream's revision above (8fa4db64): our fork only adds the Nora crates and French proofing.
-craft-nora = { git = "https://github.com/bvisible/craft-libs", rev = "ffba8333272d03355236e03482afb7a9b0b0d9e0" }
-craft-nora-ui = { git = "https://github.com/bvisible/craft-libs", rev = "ffba8333272d03355236e03482afb7a9b0b0d9e0" }
+# //// Neoffice — 9b86b0e (26.12.2026): the Undo of the panel stays under the turn that changed something, and an action can say it took
+# back Nora's earlier changes; nothing else of craft-libs changed.
+craft-nora = { git = "https://github.com/bvisible/craft-libs", rev = "9b86b0e2324e27e2f9c1caadbe18ad0dff793f95" }
+craft-nora-ui = { git = "https://github.com/bvisible/craft-libs", rev = "9b86b0e2324e27e2f9c1caadbe18ad0dff793f95" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

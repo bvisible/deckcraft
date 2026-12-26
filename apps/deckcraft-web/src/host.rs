@@ -65,6 +65,8 @@ struct Hosted {
     arrived: RefCell<Vec<(String, Vec<u8>, Option<String>)>>,
     /// Why files the page sent could not be opened, for the page (`deckcraft:failed`), before the next frame.
     open_failures: RefCell<Vec<String>>,
+    /// The page sent its last file for reading only (`readOnly`): the presentation it opens refuses every change.
+    view_only: Cell<bool>,
 }
 
 impl Hosted {
@@ -129,6 +131,8 @@ impl Hosted {
     fn open_arrived(&self, app: &mut SlideApp) -> Vec<String> {
         let arrived = std::mem::take(&mut *self.arrived.borrow_mut());
         for (name, bytes, id) in arrived {
+            // Said with each file: the next one, sent without it, can be changed again.
+            app.session.view_only = self.view_only.get();
             if !deckcraft_ui_egui::opens_as_presentation(&name) {
                 let why = could_not_open(&name, "it is not a presentation (.pptx, .potx, .ppsx, .ppt, .pot, .pps or .deckcraft)");
                 app.set_status(why.clone());
@@ -387,6 +391,9 @@ mod bridge {
                 match string(&data, "type").as_deref() {
                     Some("deckcraft:open") => {
                         let name = string(&data, "name").filter(|n| !n.trim().is_empty()).unwrap_or_else(|| "Presentation.pptx".to_string());
+                        // Only an explicit `true`: a page that does not know the field changes nothing.
+                        let only = js_sys::Reflect::get(&data, &JsValue::from_str("readOnly")).ok().and_then(|v| v.as_bool()) == Some(true);
+                        hosted.view_only.set(only);
                         match bytes(&data) {
                             Some(bytes) => hosted.receive(name, bytes, string(&data, "id")),
                             None => hosted.unreadable(&name, "the page sent no bytes to read (an ArrayBuffer or a Uint8Array)"),
@@ -862,5 +869,24 @@ mod tests {
         hosted.after_frame(&mut app);
         assert_eq!(app.session.documents().len(), 2);
         assert_eq!(active(&app).opened_from.as_deref(), Some("B.pptx"));
+    }
+
+    /// A file the page sends for reading only can't be changed; its next one, sent without it, can.
+    #[test]
+    fn a_file_for_reading_only_cannot_be_changed() {
+        let (mut app, hosted, _) = editor();
+        let mut send = |name: &str, only: bool| {
+            hosted.view_only.set(only);
+            hosted.arrived.borrow_mut().push((name.into(), deck("pptx"), None));
+            hosted.open_arrived(&mut app);
+            let _ = app.run("slide.new", json!({}));
+            let shown = status(&app).unwrap_or_default().to_string();
+            (active(&app).doc.slides.len(), unsaved(&app), shown)
+        };
+        let (slides, changed, said) = send("Shared.pptx", true);
+        assert_eq!((slides, changed), (3, false));
+        assert_eq!(said, "This presentation is open for reading only: you can't change it.");
+        let (slides, changed, _) = send("Mine.pptx", false);
+        assert_eq!((slides, changed), (4, true));
     }
 }

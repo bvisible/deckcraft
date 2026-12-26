@@ -331,6 +331,13 @@ their own `//// Neoffice — added file` header.
   loading text are ours in `apps/deckcraft-web/index.html`. The `DeckCraft` theme, storage folders, `deckcraft:*`
   messages, `ai.storyteller.*`, the file format's generator, the licence line and the native app keep upstream's name.
 
+- **A presentation open for reading only** (26.12.2026): the page that frames the editor sends `readOnly: true` with a file the person may only
+  view, and the editor refuses every change; reading, finding, copying, zooming and exporting stay. Before, they could type, and nothing
+  was kept. In the engine: `crates/engine/src/lib.rs` (`Session::view_only`) and `cmd.rs` (`VIEW_ONLY`, `CommandSpec::refused_for_reading`); upstream has no such state (its Reading View is a show). What an Undo would take back is refused, and what an input method types; a command that changed the presentation all the same is put back.
+  In the window: `Hosted::view_only` of `apps/deckcraft-web/src/host.rs`, `ribbon.rs`, `app/commands.rs` (the sentence of the status bar). Tests: `crates/engine/src/tests.rs`, `host.rs`.
+- **A ready request to file the presentation** with a customer or a project, last on Nora's empty page, only when the page named the file
+  (`pane_words` of `crates/ui-egui/src/nora_pane.rs`, 26.12.2026).
+
 ## Files that cannot carry a comment
 
 - `Cargo.lock`: the Nora pane's dependencies, `craft-nora` and `craft-nora-ui` from `bvisible/craft-libs` (git, at the revision the
@@ -341,7 +348,7 @@ their own `//// Neoffice — added file` header.
   these 33 lines, nothing else; at the v0.14.1 merge upstream's lock was taken and `cargo metadata` added the same packages back,
   with `craft-nora` and `craft-nora-ui` still at `4d7eea6` and no other change; at the v0.18.1 merge git merged the lock without a conflict: upstream's
   (`craft-audio`, `craft-web-api`, `craft-web-host`, the four codecs it moved to craft-libs gone) plus ours, `--locked` builds pass;
-  at the v0.20.0 merge upstream's lock was taken and cargo added `craft-nora` and `craft-nora-ui` back at `ffba833`, nothing else).
+  at the v0.20.0 merge upstream's lock was taken and cargo added `craft-nora` and `craft-nora-ui` back at `ffba833`, nothing else; `9b86b0e` since 26.12.2026).
 - `Cargo.lock`, security (v0.20.0 merge, 2026-12-01): `url` 2.5.8 → 2.5.9 (RUSTSEC-2026-0592, with `form_urlencoded` 1.2.3), by
   `cargo update -p url --precise 2.5.9`; `url` is in native builds only (egui-winit's `webbrowser`, craft-ui's platform crate), never in the
   browser build. `zip`: the browser build has only `zip` 9.1.0 (through `craft-deckcraft-format`, `craft-zip` and `craft-opc`), past the
