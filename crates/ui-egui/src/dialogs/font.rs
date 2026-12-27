@@ -99,7 +99,8 @@ pub(crate) fn open(app: &SlideApp, ctx: &egui::Context, params: &Value) -> Hoste
                 Entry::new(NumberPick::Number(6.0), tl!("Very loose")),
             ];
             let mut spacing = fields.number("spacing");
-            let output = NumberField::new("Spacing", Bind::bound(&mut spacing)).unit_kind(UnitKind::Points).presets(&presets).show(ui);
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            let output = NumberField::new(tl!("Spacing"), Bind::bound(&mut spacing)).unit_kind(UnitKind::Points).presets(&presets).show(ui);
             custom.gesture(&output.edit.events);
             custom.unparsed(output.edit.unparsed || spacing.is_none());
             if spacing != fields.number("spacing") {

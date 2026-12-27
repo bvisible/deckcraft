@@ -84,7 +84,8 @@ pub(crate) fn shape_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             apply_text_color(app, command, pick);
         }
     }
-    row.group(RibbonGroup::new("shapeFormat.insert", "Insert Shapes", Icon::Shapes.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("shapeFormat.insert", tl!("Insert Shapes"), Icon::Shapes.id().into()), |ui| {
         let response = Button::new(tl!("Shapes"))
             .icon(Icon::Shapes.id())
             .arrangement(Arrangement::Stacked)
@@ -128,7 +129,8 @@ pub(crate) fn shape_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             }
         });
     });
-    row.group(RibbonGroup::new("shapeFormat.styles", "Shape Styles", Icon::QuickStyles.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("shapeFormat.styles", tl!("Shape Styles"), Icon::QuickStyles.id().into()), |ui| {
         let response = Button::new(crate::i18n::t_flat("Shape Styles"))
             .icon(Icon::QuickStyles.id())
             .arrangement(Arrangement::Stacked)
@@ -174,7 +176,8 @@ pub(crate) fn shape_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             Menu::new(tl!("Shape Effects")).opened_by(&response.response, Trigger::Click).show(ui, |ui, cx| effects_menu(app, ui, cx));
         });
     });
-    row.group(RibbonGroup::new("shapeFormat.wordArt", "Decorative Text Styles", Icon::TextEffects.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("shapeFormat.wordArt", tl!("Decorative Text Styles"), Icon::TextEffects.id().into()), |ui| {
         Stack::new().show(ui, |ui, _| {
             let response = Button::new(tl!("Text Fill"))
                 .icon(Icon::TextFill.id())
@@ -198,7 +201,8 @@ pub(crate) fn shape_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 .popup(PopupKind::Menu)
                 .show(ui);
             Menu::new(tl!("Text Outline")).opened_by(&response.response, Trigger::Click).show(ui, |ui, cx| {
-                if let Some(pick) = color_menu(app, ui, cx, "ribbon.shapeFormat.textOutline", Some("No Outline")) {
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                if let Some(pick) = color_menu(app, ui, cx, "ribbon.shapeFormat.textOutline", Some(tl!("No Outline"))) {
                     apply_text_color(app, "format.textOutline", pick);
                 }
             });
@@ -224,7 +228,8 @@ pub(crate) fn shape_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             });
         });
     });
-    row.group(RibbonGroup::new("shapeFormat.accessibility", "Accessibility", Icon::AltText.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("shapeFormat.accessibility", tl!("Accessibility"), Icon::AltText.id().into()), |ui| {
         Button::command(CommandRef::with_params("app.dialog", json!({"id": "altText"})))
             .icon(Icon::AltText.id())
             .label(tl!("Alt Text"))
@@ -233,7 +238,8 @@ pub(crate) fn shape_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
     arrange_group(app, row);
     size_group(app, row);
-    row.group(RibbonGroup::new("shapeFormat.format", "Format", Icon::FormatBackground.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("shapeFormat.format", tl!("Format"), Icon::FormatBackground.id().into()), |ui| {
         Button::command(CommandRef::with_params("view.pane", json!({"pane": "format"})))
             .icon(Icon::FormatBackground.id())
             .label(crate::i18n::t_flat("Format Pane"))
@@ -266,7 +272,8 @@ fn warp_grid(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>, label: &str, 
     let output = grid.show_items(ui, &source, &mut |id, _| {
         let name = presets.iter().find(|(key, _)| key == id).map_or(*id, |(_, name)| *name);
         let preset = (*id != "none").then_some(*id);
-        Tile::new(name).thumb(ThumbAspect::new(34, 28), move |cx, rect| {
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        Tile::new(tl!(name)).thumb(ThumbAspect::new(34, 28), move |cx, rect| {
             paint_warp_icon(&cx.painter, rect.shrink(4.0), preset, cx.ink());
         })
     });

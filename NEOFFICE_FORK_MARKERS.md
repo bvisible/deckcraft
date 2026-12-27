@@ -258,6 +258,10 @@ their own `//// Neoffice — added file` header.
     asks upstream's catalogs first and ours fill the gaps, and `build.rs` offers Italian.
   - `i18n::set_page_language`: the language the hosting page names (`?lang=`, else `?locale=`) stands for the system's, so the `auto`
     setting follows it.
+  - `tl!` around the literals upstream gives to a widget (ribbon groups, menus, File view, panes, dialogs, galleries): the framework
+    draws a `&'static str` label as written, so without it the text is English in every language. Each place has its marker.
+    `src/french_shown_tests.rs` (added file) opens the whole window in French and fails on a text painted in English that French has a
+    row for; after an upstream merge, wrap what it names. `DECKCRAFT_LIST_TEXTS=1` lists every text painted, to find the missing rows.
   Remove a row when craft-i18n has it (upstream's wins already); drop the Italian file when upstream offers Italian.
 
 - **The ribbon folds instead of scrolling** (`ribbon.rs`, `RibbonFit::Reduce` where upstream has `Scroll`): beside the Nora pane the ribbon

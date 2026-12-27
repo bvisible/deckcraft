@@ -98,7 +98,8 @@ pub(super) fn animation(app: &mut SlideApp, ui: &mut Ui) {
         (false, Some(_)) => "▶ Play From",
         (false, None) => "▶ Play All",
     };
-    if Button::new(label).show(ui).clicked() {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    if Button::new(tl!(label)).show(ui).clicked() {
         let params = match (playing, from) {
             (false, Some(i)) => json!({"on": true, "from": i}),
             _ => json!({"on": !playing}),
@@ -140,7 +141,8 @@ pub(super) fn animation(app: &mut SlideApp, ui: &mut Ui) {
                 let axis = RangeSlider::new(Bind::given((Mixed::Same(0.0), Mixed::Same(f64::from(seconds)))), range.clone())
                     .form(RangeSliderForm::Axis)
                     .marks_labelled((0..=seconds).step_by(every as usize).map(|s| (f64::from(s), format!("{s}s"))))
-                    .label("Seconds");
+                    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                    .label(tl!("Seconds"));
                 return row.node(false).cell_field(TIMING, axis, |_| {});
             }
             let a = &anims[i];
@@ -168,7 +170,8 @@ pub(super) fn animation(app: &mut SlideApp, ui: &mut Ui) {
                 });
             }
             if a.repeat == u32::MAX {
-                row = row.cell_field(REPEAT, DisplayIcon::new(IconSpec::svg(Icon::Loop.id())).label("Repeat"), |_| {});
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                row = row.cell_field(REPEAT, DisplayIcon::new(IconSpec::svg(Icon::Loop.id())).label(tl!("Repeat")), |_| {});
             }
             row
         });
@@ -206,7 +209,8 @@ pub(super) fn animation(app: &mut SlideApp, ui: &mut Ui) {
         Menu::context("Animation", &out.response).show(ui, |ui, _| {
             for (label, start) in [("Start On Click", "onClick"), ("Start With Previous", "withPrevious"), ("Start After Previous", "afterPrevious")]
             {
-                if MenuItem::new(label).show(ui).ran {
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                if MenuItem::new(tl!(label)).show(ui).ran {
                     run(app, "animation.timing", json!({"index": i, "start": start}));
                 }
             }

@@ -39,7 +39,8 @@ fn theme_gallery(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         .iter()
         .zip(&paints)
         .enumerate()
-        .map(|(i, (name, paint))| GalleryItem { key: i, label: name.clone().into(), face: GalleryFace::Paint(&**paint) })
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        .map(|(i, (name, paint))| GalleryItem { key: i, label: tl!(name).to_owned().into(), face: GalleryFace::Paint(&**paint) })
         .collect();
     let opened_paint = opened.map(|(theme, _)| move |cx: &ContentPainterCx, r: Rect| paint_theme_tile(cx, r, theme));
     if let (Some((theme, _)), Some(paint)) = (opened, opened_paint.as_ref()) {
@@ -59,7 +60,8 @@ fn theme_gallery(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                     return Tile::new(opened_scheme_label(&theme.name)).thumb(ThumbAspect::new(3, 2), move |cx, r| paint_theme_tile(cx, r, theme));
                 }
                 let th = &themes[i];
-                Tile::new(names[i].clone()).thumb(ThumbAspect::new(3, 2), move |cx, r| paint_theme_tile(cx, r, th))
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                Tile::new(tl!(&names[i]).to_owned()).thumb(ThumbAspect::new(3, 2), move |cx, r| paint_theme_tile(cx, r, th))
             }) {
                 more_pick = Some(items[i].key);
                 cx.request_close();
@@ -108,7 +110,8 @@ fn design_options(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             }
         });
     }
-    row.group(RibbonGroup::new("theme-options", "Customize", Icon::Colors.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("theme-options", tl!("Customize"), Icon::Colors.id().into()), |ui| {
         ui.horizontal(|ui| {
             let button = Button::new(tl!("Colors")).icon(Icon::Colors.id()).arrangement(Arrangement::Stacked).popup(PopupKind::Menu).show(ui);
             Menu::new(tl!("Colors")).opened_by(&button.response, Trigger::Click).show(ui, |ui, _| {
@@ -128,7 +131,8 @@ fn design_options(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 for (i, cs) in deckcraft_model::theme::builtin_color_schemes().into_iter().enumerate() {
                     let sample = color_scheme_sample(i as u64, &cs);
                     // PLAN: plan error: the widget MenuItem::new takes a label; the two-argument signature belongs to cloud-ui.
-                    if MenuItem::new(cs.name.clone()).sample(ThumbAspect::new(48, 10), sample).show(ui).ran {
+                    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                    if MenuItem::new(tl!(&cs.name).to_owned()).sample(ThumbAspect::new(48, 10), sample).show(ui).ran {
                         let _ = app.run("design.colors", json!({"name": cs.name}));
                     }
                 }
@@ -152,7 +156,8 @@ fn design_options(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                     let _ = app.run("design.fonts", json!({"opened": true}));
                 }
                 for fs in deckcraft_model::theme::builtin_font_schemes() {
-                    if MenuItem::new(fs.name.clone()).detail(format!("{} / {}", fs.major.latin, fs.minor.latin)).show(ui).ran {
+                    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                    if MenuItem::new(tl!(&fs.name).to_owned()).detail(format!("{} / {}", fs.major.latin, fs.minor.latin)).show(ui).ran {
                         let _ = app.run("design.fonts", json!({"name": fs.name}));
                     }
                 }
@@ -163,7 +168,8 @@ fn design_options(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             let button = Button::new(tl!("Effects")).icon(Icon::ShapeEffects.id()).arrangement(Arrangement::Stacked).popup(PopupKind::Menu).show(ui);
             Menu::new(tl!("Effects")).opened_by(&button.response, Trigger::Click).show(ui, |ui, _| {
                 for fs in deckcraft_model::theme::builtin_format_schemes() {
-                    if MenuItem::new(fs.name.clone()).show(ui).ran {
+                    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                    if MenuItem::new(tl!(&fs.name).to_owned()).show(ui).ran {
                         let _ = app.run("design.effects", json!({"name": fs.name}));
                     }
                 }

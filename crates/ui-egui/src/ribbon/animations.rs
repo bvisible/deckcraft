@@ -70,7 +70,8 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 .iter()
                 .zip(&paints)
                 .enumerate()
-                .map(|(i, (a, paint))| GalleryItem { key: i, label: a.1.into(), face: GalleryFace::Paint(&**paint) })
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                .map(|(i, (a, paint))| GalleryItem { key: i, label: tl!(a.1).into(), face: GalleryFace::Paint(&**paint) })
                 .collect();
             let mut more_pick = None;
             let mut more = |ui: &mut Ui, cx: &mut BodyCx<'_>| {
@@ -85,7 +86,8 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                     more_selected,
                     |i| {
                         let a = all[i];
-                        Tile::new(a.1).thumb(ThumbAspect::new(1, 1), move |cx, r| paint_anim_tile(cx, r, a.2))
+                        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                        Tile::new(tl!(a.1)).thumb(ThumbAspect::new(1, 1), move |cx, r| paint_anim_tile(cx, r, a.2))
                     },
                 ) {
                     more_pick = Some(index);
@@ -127,7 +129,8 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             });
         });
     });
-    row.group(RibbonGroup::new("advanced-animation", "Advanced Animation", Icon::AddAnimation.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("advanced-animation", tl!("Advanced Animation"), Icon::AddAnimation.id().into()), |ui| {
         ui.horizontal(|ui| {
             let button = Button::new(tl!("Add\nAnimation"))
                 .icon(Icon::AddAnimation.id())
@@ -145,7 +148,8 @@ pub(crate) fn animations(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                     MenuItem::heading(tl!(label)).show(ui);
                     for a in deckcraft_model::anim::ANIMATIONS.iter().filter(|a| a.2 == class) {
                         // An effect's name shows as written: `&&` keeps its ampersand from marking a mnemonic.
-                        if MenuItem::new(a.1.replace('&', "&&")).show(ui).ran {
+                        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                        if MenuItem::new(tl!(a.1).replace('&', "&&")).show(ui).ran {
                             let _ = app.run("animation.add", json!({"effect": a.0, "class": a.2.xml()}));
                         }
                     }
@@ -221,7 +225,8 @@ fn timing(app: &mut SlideApp, ui: &mut Ui, cur: Option<&deckcraft_model::Animati
     ] {
         // `key` keeps the field's identity; only the caption follows the language.
         let label = tl!(label);
-        let mut field = Field::new(label).id_salt(key).show(ui, |ui, _| {
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        let mut field = Field::new(tl!(label)).id_salt(key).show(ui, |ui, _| {
             NumberField::new(label, Bind::given(Some(seconds)))
                 .range(0.0..=f64::MAX)
                 .step(0.25)

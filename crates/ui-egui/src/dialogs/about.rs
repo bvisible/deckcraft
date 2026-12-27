@@ -29,7 +29,7 @@ fn about_info(show_community: bool) -> AboutInfo {
 
 /// "Version X.Y.Z", with the build of [`build_version`].
 pub fn version_line() -> String {
-    format!("Version {}", build_version())
+    crate::i18n::fmt(tl!("Version {version}"), &[("version", build_version().as_str())]) // //// Neoffice — upstream: `format!("Version {}", …)`, English only.
 }
 
 /// "X.Y.Z" plus, for release builds, the short commit and build date. The version comes from

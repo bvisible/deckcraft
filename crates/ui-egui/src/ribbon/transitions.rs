@@ -31,7 +31,8 @@ enum SoundChoice {
 pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     let cur = app.session.active().and_then(|d| d.current_slide().and_then(|s| s.transition.clone()));
     let kind = cur.as_ref().map(|t| t.kind.clone()).unwrap_or_else(|| "none".into());
-    row.group(RibbonGroup::new("preview", "Preview", Icon::Preview.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("preview", tl!("Preview"), Icon::Preview.id().into()), |ui| {
         let playing = app.show.as_ref().is_some_and(|s| s.preview_only);
         let output = ToggleButton::new(tl!("Preview"), Bind::given(playing))
             .icon(Icon::Preview.id())
@@ -48,7 +49,8 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             }
         }
     });
-    row.group(RibbonGroup::new("transitions", "Transition to This Slide", Icon::EffectOptions.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("transitions", tl!("Transition to This Slide"), Icon::EffectOptions.id().into()), |ui| {
         ui.horizontal(|ui| {
             let list = deckcraft_model::anim::TRANSITIONS;
             let shown: Vec<_> = list.iter().take(12).collect();
@@ -66,18 +68,21 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 .iter()
                 .zip(&paints)
                 .enumerate()
-                .map(|(i, (x, paint))| GalleryItem { key: i, label: x.1.into(), face: GalleryFace::Paint(&**paint) })
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                .map(|(i, (x, paint))| GalleryItem { key: i, label: tl!(x.1).into(), face: GalleryFace::Paint(&**paint) })
                 .collect();
             let mut more_pick = None;
             let mut more = |ui: &mut Ui, cx: &mut BodyCx<'_>| {
                 if let Some(i) = grid_pick(
                     ui,
-                    TileGrid::new("Transitions").groups(&groups).card_columns(8).thumb_size(ThumbSize::Large),
+                    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                    TileGrid::new(tl!("Transitions")).groups(&groups).card_columns(8).thumb_size(ThumbSize::Large),
                     all.len(),
                     more_selected,
                     |i| {
                         let x = all[i];
-                        Tile::new(x.1).thumb(ThumbAspect::new(1, 1), move |cx, r| paint_transition_tile(cx, r, x.0))
+                        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                        Tile::new(tl!(x.1)).thumb(ThumbAspect::new(1, 1), move |cx, r| paint_transition_tile(cx, r, x.0))
                     },
                 ) {
                     more_pick = Some(all[i].0.to_string());
@@ -108,14 +113,16 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             });
         });
     });
-    row.group(RibbonGroup::new("sound", "Sound", Icon::Sound.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("sound", tl!("Sound"), Icon::Sound.id().into()), |ui| {
         let stop = cur.as_ref().is_some_and(|t| t.stop_sound);
         let has_sound = cur.as_ref().is_some_and(|t| t.sound.is_some());
         let name = cur
             .as_ref()
             .and_then(|t| t.sound)
             .and_then(|m| app.session.active().and_then(|d| d.doc.media(m).map(|item| item.name.trim_end_matches(".wav").to_string())))
-            .unwrap_or_else(|| if stop { "[Stop Previous Sound]".into() } else { "[No Sound]".into() });
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            .unwrap_or_else(|| if stop { tl!("[Stop Previous Sound]").into() } else { tl!("[No Sound]").into() });
         let value = if has_sound {
             SoundChoice::Stored
         } else if stop {
@@ -124,8 +131,9 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             SoundChoice::None
         };
         let mut entries =
-            vec![Entry::new(SoundChoice::None, "[No Sound]"), Entry::new(SoundChoice::Stop, "[Stop Previous Sound]"), Entry::separator()];
-        entries.extend(deckcraft_engine::sounds::BUILTIN.into_iter().map(|(id, label)| Entry::new(SoundChoice::Builtin(id), label)));
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            vec![Entry::new(SoundChoice::None, tl!("[No Sound]")), Entry::new(SoundChoice::Stop, tl!("[Stop Previous Sound]")), Entry::separator()];
+        entries.extend(deckcraft_engine::sounds::BUILTIN.into_iter().map(|(id, label)| Entry::new(SoundChoice::Builtin(id), tl!(label))));
         entries.push(Entry::separator());
         let other = Entry::new(SoundChoice::Other, tl!("Other Sound…")).stepped(false);
         entries.push(if app.host.files().can_pick() { other } else { other.disabled_reason(tl!("Choosing a sound file needs the desktop app")) });
@@ -149,11 +157,13 @@ pub(crate) fn transitions(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             }
         }
     });
-    row.group(RibbonGroup::new("timing", "Timing", Icon::Duration.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("timing", tl!("Timing"), Icon::Duration.id().into()), |ui| {
         // Duration, On Mouse Click and After stand in three rows, as the old ribbon stacked them.
         Stack::new().show(ui, |ui, _| timing(app, ui, cur.as_ref()));
     });
-    row.group(RibbonGroup::new("apply", "Apply To All", Icon::ApplyToAll.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("apply", tl!("Apply To All"), Icon::ApplyToAll.id().into()), |ui| {
         Button::command("transition.applyAll").label(tl!("Apply\nTo All")).icon(Icon::ApplyToAll.id()).arrangement(Arrangement::Stacked).show(ui);
     });
 }

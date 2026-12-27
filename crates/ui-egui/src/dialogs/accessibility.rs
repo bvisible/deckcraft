@@ -64,8 +64,9 @@ fn findings(app: &mut SlideApp) -> (Vec<Finding>, Vec<(u64, Option<u64>)>) {
         // The issue text comes from the engine and stays English for now.
         let n = (slide + 1).to_string();
         let line = match item.get("name").and_then(Value::as_str) {
-            Some(name) => crate::i18n::fmt(tl!("Slide {n}: {issue} — {name}"), &[("n", &n), ("issue", issue), ("name", name)]),
-            None => crate::i18n::fmt(tl!("Slide {n}: {issue}"), &[("n", &n), ("issue", issue)]),
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            Some(name) => crate::i18n::fmt(tl!("Slide {n}: {issue} — {name}"), &[("n", &n), ("issue", tl!(issue)), ("name", name)]),
+            None => crate::i18n::fmt(tl!("Slide {n}: {issue}"), &[("n", &n), ("issue", tl!(issue))]),
         };
         // The row id and its target share one ordering; only the displayed slide is one-based.
         findings.push(Finding::new(targets.len() as u64, Severity::Warning, line));

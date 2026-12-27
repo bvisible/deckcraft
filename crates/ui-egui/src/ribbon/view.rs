@@ -19,7 +19,8 @@ pub(crate) struct ZoomPick {
 
 /// Opens the presentation view and display groups.
 pub(crate) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
-    row.group(RibbonGroup::new("views", "Presentation Views", Icon::ViewNormal.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("views", tl!("Presentation Views"), Icon::ViewNormal.id().into()), |ui| {
         for (icon, id) in [
             (Icon::ViewNormal, "view.normal"),
             (Icon::ViewOutline, "view.outline"),
@@ -30,14 +31,24 @@ pub(crate) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         }
         Button::command("view.reading").icon(Icon::ViewReading.id()).arrangement(Arrangement::Stacked).show(ui);
     });
-    row.group(RibbonGroup::new("masters", "Master Views", Icon::SlideMaster.id().into()), |ui| {
-        for (icon, id) in
-            [(Icon::SlideMaster, "view.slideMaster"), (Icon::HandoutMaster, "view.handoutMaster"), (Icon::NotesMaster, "view.notesMaster")]
-        {
-            ToggleButton::command(CommandRef::with_params(id, json!({"toggle": true}))).icon(icon.id()).arrangement(Arrangement::Stacked).show(ui);
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("masters", tl!("Master Views"), Icon::SlideMaster.id().into()), |ui| {
+        // //// Neoffice — the label is given: the translated titles belong to the bare commands (`translate_labels`), so these two-state
+        // variants fell back on the catalogue's English.
+        for (icon, id, label) in [
+            (Icon::SlideMaster, "view.slideMaster", "Slide Master"),
+            (Icon::HandoutMaster, "view.handoutMaster", "Handout Master"),
+            (Icon::NotesMaster, "view.notesMaster", "Notes Master"),
+        ] {
+            ToggleButton::command(CommandRef::with_params(id, json!({"toggle": true})))
+                .label(crate::i18n::t_flat(label))
+                .icon(icon.id())
+                .arrangement(Arrangement::Stacked)
+                .show(ui);
         }
     });
-    row.group(RibbonGroup::new("show", "Show", Icon::Gridlines.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("show", tl!("Show"), Icon::Gridlines.id().into()), |ui| {
         Stack::new().show(ui, |ui, _| {
             Checkbox::new(Bind::given(app.ui.ruler)).command("view.ruler").label(tl!("Ruler")).show(ui);
             Checkbox::new(Bind::given(app.ui.gridlines)).command("view.gridlines").label(tl!("Gridlines")).show(ui);
@@ -50,7 +61,8 @@ pub(crate) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .show(ui);
         ToggleButton::command("view.notes").icon(Icon::Notes.id()).arrangement(Arrangement::Stacked).show(ui);
     });
-    row.group(RibbonGroup::new("zoom", "Zoom", Icon::ZoomGlass.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("zoom", tl!("Zoom"), Icon::ZoomGlass.id().into()), |ui| {
         let mut entries: Vec<Entry<Option<u16>>> =
             [400, 200, 150, 100, 75, 66, 50, 33].into_iter().map(|pct| Entry::new(Some(pct), format!("{pct}%"))).collect();
         entries.push(Entry::new(None, tl!("Fit")));
@@ -78,7 +90,7 @@ pub(crate) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     });
     // //// Neoffice — a hosting page gives its presentation one window.
     if !app.services.host_owns_documents {
-        row.group(RibbonGroup::new("window", "Window", Icon::NewWindow.id().into()), |ui| {
+        row.group(RibbonGroup::new("window", tl!("Window"), Icon::NewWindow.id().into()), |ui| {
             ToggleButton::command("view.newWindow")
                 .icon(Icon::NewWindow.id())
                 .arrangement(Arrangement::Stacked)
@@ -87,7 +99,7 @@ pub(crate) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 .show(ui);
         });
     }
-    row.group(RibbonGroup::new("appearance", "Appearance", Icon::Palette.id().into()), |ui| {
+    row.group(RibbonGroup::new("appearance", tl!("Appearance"), Icon::Palette.id().into()), |ui| {
         ToggleButton::command("view.grayscale").icon(Icon::Grayscale.id()).arrangement(Arrangement::Stacked).show(ui);
         let dark = app.ui.brightness == state::Brightness::Dark;
         ToggleButton::new(crate::i18n::t_flat("Dark Mode"), Bind::given(dark))
@@ -101,9 +113,11 @@ pub(crate) fn view(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
 /// Chooses slide or section destinations for an inserted zoom.
 pub(super) fn zoom_menu(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>) {
     let Some(doc) = app.session.active().map(|d| d.doc.clone()) else { return };
-    let entries = [Entry::new(0u8, "Slide Zoom"), Entry::new(1, "Section Zoom"), Entry::new(2, "Summary Zoom")];
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    let entries = [Entry::new(0u8, tl!("Slide Zoom")), Entry::new(1, tl!("Section Zoom")), Entry::new(2, tl!("Summary Zoom"))];
     let previous = app.insert_zoom.kind;
-    Segmented::new("Zoom kind", Bind::bound(&mut app.insert_zoom.kind), &entries).show(ui);
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    Segmented::new(tl!("Zoom kind"), Bind::bound(&mut app.insert_zoom.kind), &entries).show(ui);
     if previous != app.insert_zoom.kind {
         app.insert_zoom.picked.clear();
     }

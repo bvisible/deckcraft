@@ -37,14 +37,16 @@ pub(crate) fn open(_app: &SlideApp, ctx: &egui::Context, params: &Value) -> Host
         fields.set(slot.xml_name(), hex(deckcraft_color::Rgba::from_hex(raw).unwrap_or(deckcraft_color::Rgba::BLACK)));
     }
     HostedParamDialog::new(ctx, "themeColors", fields, |fields| {
-        let colors = Param::custom("colors", "Colors", |ui, fields, context| {
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        let colors = Param::custom("colors", tl!("Colors"), |ui, fields, context| {
             Grid::new(&COLUMNS)
                 .fit(GridFit::Fixed)
                 .show(ui, |ui, _| {
                     for pair in SLOT_ROWS {
                         for slot in pair {
                             Row::new().id_salt(slot.xml_name()).show(ui, |ui, _| {
-                                let label = slot.label();
+                                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                                let label = tl!(slot.label());
                                 let rgb = deckcraft_color::Rgba::from_hex(fields.text(slot.xml_name()).unwrap_or("000000"))
                                     .unwrap_or(deckcraft_color::Rgba::BLACK);
                                 let mut rgba = Rgba([rgb.r, rgb.g, rgb.b, 255]);

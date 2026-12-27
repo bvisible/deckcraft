@@ -345,6 +345,7 @@ mod animpane_tests;
 mod browsetheme_tests;
 #[cfg(test)]
 mod collection_scroll_tests;
+// //// Neoffice — added: no word of the window stays in English for the people who read French.
 #[cfg(test)]
 mod compare_tests;
 #[cfg(test)]
@@ -354,6 +355,9 @@ mod datetime_tests;
 mod eyedropper_tests;
 #[cfg(test)]
 mod field_frame_tests;
+#[cfg(test)]
+// //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+mod french_shown_tests;
 #[cfg(test)]
 mod gpu_lock;
 #[cfg(test)]

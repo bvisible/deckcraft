@@ -26,7 +26,8 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
     let add_index = if n == 0 { Value::Null } else { json!(at) };
     let outline = sel.map(|(_, d)| d.nodes);
 
-    row.group(RibbonGroup::new("diagram.create", "Create Graphic", Icon::SmartArt.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("diagram.create", tl!("Create Graphic"), Icon::SmartArt.id().into()), |ui| {
         Button::command(CommandRef::with_params("view.pane", json!({"pane": "smartart", "toggle": true})))
             .icon(Icon::SmartArt.id())
             .label(tl!("Text Pane"))
@@ -73,7 +74,8 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             }
         });
     });
-    row.group(RibbonGroup::new("diagram.layouts", "Layouts", Icon::Layout.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("diagram.layouts", tl!("Layouts"), Icon::Layout.id().into()), |ui| {
         let opener = Button::new(tl!("Layouts"))
             .icon(Icon::Layout.id())
             .trailing_icon(DisclosureGlyph::menu_button())
@@ -103,7 +105,8 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             }
         });
     });
-    row.group(RibbonGroup::new("diagram.styles", "Diagram Styles", Icon::SmartArt.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("diagram.styles", tl!("Diagram Styles"), Icon::SmartArt.id().into()), |ui| {
         let opener = Button::new(tl!("Change Colors"))
             .icon(Icon::ChangeChartType.id())
             .trailing_icon(DisclosureGlyph::menu_button())
@@ -114,7 +117,8 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             if matches!(key, "range23" | "accent1" | "accent1Grad") {
                 entries.push(Entry::separator());
             }
-            entries.push(Entry::new(key, label).checked(colors == key || (colors.is_empty() && key == "colorful")));
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            entries.push(Entry::new(key, tl!(label)).checked(colors == key || (colors.is_empty() && key == "colorful")));
         }
         if let Some(colors) = Menu::new(tl!("Change Colors")).values().opened_by(&opener.response, Trigger::Click).pick(ui, &entries).picked {
             let _ = app.run("smartArt.colors", json!({"id": gid, "colors": colors}));
@@ -130,7 +134,8 @@ pub(crate) fn smartart_design(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
                 entries.push(Entry::separator());
                 entries.push(Entry::heading(tl!("3-D")));
             }
-            entries.push(Entry::new(key, label).checked(style == key || (style.is_empty() && key == "flat")));
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            entries.push(Entry::new(key, tl!(label)).checked(style == key || (style.is_empty() && key == "flat")));
         }
         if let Some(style) = Menu::new(tl!("Diagram Styles")).values().opened_by(&opener.response, Trigger::Click).pick(ui, &entries).picked {
             let _ = app.run("smartArt.style", json!({"id": gid, "style": style}));

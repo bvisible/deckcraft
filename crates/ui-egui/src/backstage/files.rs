@@ -49,7 +49,8 @@ fn theme_tiles(query: &str, limit: usize, blank: bool) -> Vec<NewTile> {
     let themes = deckcraft_model::theme::builtin_themes();
     tiles.extend(themes.iter().filter(|theme| query.is_empty() || theme.name.to_lowercase().contains(&query)).take(limit).map(|theme| NewTile {
         key: NewChoice::Theme(theme.name.clone()),
-        label: theme.name.clone(),
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        label: tl!(&theme.name).to_owned(),
         detail: String::new(),
         theme: Some(theme.clone()),
     }));
@@ -71,7 +72,8 @@ fn template_tiles(query: &str, limit: usize) -> Vec<NewTile> {
         .take(limit)
         .map(|starter| NewTile {
             key: NewChoice::Template(starter.name.to_owned()),
-            label: starter.name.to_owned(),
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            label: tl!(starter.name).to_owned(),
             detail: starter.summary.to_owned(),
             theme: themes.iter().find(|theme| theme.name == starter.theme).cloned(),
         })

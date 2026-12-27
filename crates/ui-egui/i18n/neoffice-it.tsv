@@ -1110,3 +1110,424 @@
 	This presentation is opened from the page that hosts the editor.	Questa presentazione è aperta dalla pagina che ospita l'editor.
 	This presentation is open for reading only: you can't change it.	Questa presentazione è aperta in sola lettura: non può modificarla.
 	DeckCraft can't save {original} in its file type; choose a name to save a copy as .{ext}	DeckCraft non può salvare {original} nel suo tipo di file; scelga un nome per salvare una copia come .{ext}
+	{a}, {b}, {c} and {n} more	{a}, {b}, {c} e altri {n}
+	{font} isn't installed on this computer. Text that uses it is shown in a similar font.	Il carattere {font} non è installato su questo computer. Il testo che lo usa viene visualizzato con un carattere simile.
+	{fonts} aren't installed on this computer. Text that uses them is shown in a similar font.	I caratteri {fonts} non sono installati su questo computer. Il testo che li usa viene visualizzato con un carattere simile.
+	Customize	Personalizza
+	Create Graphic	Crea grafica
+	Proofing	Revisione
+	Set Up	Imposta
+	Rehearse	Prova
+	Show Options	Opzioni di presentazione
+	Edit Master	Modifica master
+	Master Layout	Layout master
+	Placeholders	Segnaposto
+	Page Layout	Layout di pagina
+	Slides Per Page	Diapositive per pagina
+	Advanced Animation	Animazione avanzata
+	Media Options	Opzioni multimediali
+	Draw Borders	Disegna bordi
+	Rows & Columns	Righe e colonne
+	Illustrations	Illustrazioni
+	Chart types	Tipi di grafico
+	Decorative Text styles	Stili di testo decorativo
+	Insert Shapes	Inserisci forme
+	Decorative Text Styles	Stili di testo decorativo
+	Transition to This Slide	Transizione a questa diapositiva
+	Diagram layouts	Layout di diagramma
+	Slide layouts	Layout diapositiva
+	Presentation Views	Visualizzazioni presentazione
+	Master Views	Visualizzazioni master
+	Slide Zoom	Zoom diapositiva
+	Section Zoom	Zoom sezione
+	Summary Zoom	Zoom di riepilogo
+	Zoom kind	Tipo di zoom
+	Text box	Casella di testo
+	Picture options	Opzioni immagine
+	Album	Album
+	Editing an album	Modifica di un album
+	Opening theme	Tema di apertura
+	  Fixed date (empty = update automatically):	  Data fissa (vuoto = aggiorna automaticamente):
+	Available formats	Formati disponibili
+	(dictionary)	(dizionario)
+	Window status bar	Barra di stato della finestra
+	Slide {slide} of {count}	Diapositiva {slide} di {count}
+	{language} (not checked)	{language} (non verificato)
+	Zoom level	Livello di zoom
+	Slide canvas	Area della diapositiva
+	Slide pasteboard	Area di lavoro della diapositiva
+	Canvas scroll bars	Barre di scorrimento dell'area
+	Remove Section && Slides	Rimuovi sezione && diapositive
+	Slide {number}	Diapositiva {number}
+	★ {kind}	★ {kind}
+	Slide title	Titolo della diapositiva
+	Slide text	Testo della diapositiva
+	This slide has no title placeholder.	Questa diapositiva non ha un segnaposto per il titolo.
+	Slide {n} of {N}	Diapositiva {n} di {N}
+	Next slide	Diapositiva successiva
+	Slide show	Presentazione
+	Slide show pasteboard	Area di lavoro della presentazione
+	Media controls	Controlli multimediali
+	Popup blocked. Allow popups, then click to retry.	Finestra popup bloccata. Consenti i popup, quindi fai clic per riprovare.
+	Open presenter window	Apri finestra del relatore
+	Presenter View — DeckCraft	Visualizzazione presentatore — DeckCraft
+	First {n} slides	Prime {n} diapositive
+	Go to slide	Vai alla diapositiva
+	Slide {slide}   Total {total}	Diapositiva {slide}   Totale {total}
+	Slide show controls	Controlli della presentazione
+	Background fill	Riempimento sfondo
+	Stop color	Colore di arresto
+	Light horizontal	Orizzontale chiaro
+	Light vertical	Verticale chiaro
+	Dark horizontal	Orizzontale scuro
+	Dark vertical	Verticale scuro
+	Narrow horizontal	Orizzontale stretto
+	Narrow vertical	Verticale stretto
+	Dashed horizontal	Orizzontale tratteggiato
+	Dashed vertical	Verticale tratteggiato
+	Downward diagonal	Diagonale discendente
+	Upward diagonal	Diagonale ascendente
+	Light downward diagonal	Diagonale discendente chiara
+	Light upward diagonal	Diagonale ascendente chiara
+	Dark downward diagonal	Diagonale discendente scura
+	Dark upward diagonal	Diagonale ascendente scura
+	Wide downward diagonal	Diagonale discendente larga
+	Wide upward diagonal	Diagonale ascendente larga
+	Dashed downward diagonal	Diagonale discendente tratteggiata
+	Dashed upward diagonal	Diagonale ascendente tratteggiata
+	Diagonal cross	Croce diagonale
+	Small checkerboard	Scacchiera piccola
+	Large checkerboard	Scacchiera grande
+	Small grid	Griglia piccola
+	Large grid	Griglia grande
+	Dotted grid	Griglia puntinata
+	Small confetti	Coriandoli piccoli
+	Large confetti	Coriandoli grandi
+	Horizontal brick	Mattoni orizzontali
+	Diagonal brick	Mattoni diagonali
+	Solid diamond	Rombi pieni
+	Outlined diamond	Rombi con contorno
+	Dotted diamond	Rombi puntinati
+	Plaid	Quadretti
+	Sphere	Sfera
+	Weave	Intreccio
+	Divot	Zolla
+	Shingle	Scandole
+	Trellis	Traliccio
+	Zig zag	Zig zag
+	Slide inserted after {slide}	Diapositiva inserita dopo {slide}
+	Slide {slide} deleted	Diapositiva {slide} eliminata
+	Slide {slide} changed	Diapositiva {slide} modificata
+	Format options	Opzioni di formattazione
+	Picture Corrections	Correzioni immagine
+	Fill type	Tipo di riempimento
+	Line type	Tipo di linea
+	Round dot	Punto tondo
+	Dash dot	Trattino punto
+	Long dash	Trattino lungo
+	Slide background fill	Riempimento sfondo diapositiva
+	No synonyms for "{word}".	Nessun sinonimo per «{word}».
+	Synonyms	Sinonimi
+	Word	Parola
+	No glow	Nessun bagliore
+	No soft edges	Nessun bordo sfumato
+	{radius} pt glow	Bagliore di {radius} pt
+	{radius} pt soft edges	Bordo sfumato di {radius} pt
+	No shadow	Nessuna ombra
+	Outer shadow	Ombra esterna
+	Bottom shadow	Ombra in basso
+	Centered shadow	Ombra centrata
+	Inner shadow	Ombra interna
+	Perspective shadow	Ombra prospettica
+	Masters	Master
+	Has animation or transition	Ha animazione o transizione
+	{name} Slide Master	Master diapositiva {name}
+	{name} ({count})	{name} ({count})
+	Find what:	Trova cosa:
+	{label} color	Colore {label}
+	Layout ideas	Idee di layout
+	Presentation themes	Temi della presentazione
+	Straight Segment	Segmento retto
+	Curved Segment	Segmento curvo
+	Close Path	Chiudi percorso
+	Open Path	Apri percorso
+	Delay	Ritardo
+	Brightness {pct}%	Luminosità {pct}%
+	Contrast {pct}%	Contrasto {pct}%
+	HD (330 ppi): good quality for high-definition displays	HD (330 ppi): buona qualità per schermi ad alta definizione
+	Print (220 ppi): excellent quality on most printers and screens	Stampa (220 ppi): qualità eccellente sulla maggior parte delle stampanti e degli schermi
+	Web (150 ppi): good for web pages and projectors	Web (150 ppi): adatto a pagine web e proiettori
+	E-mail (96 ppi): minimise document size for sharing	E-mail (96 ppi): riduce le dimensioni del documento per la condivisione
+	Back or Previous	Indietro o Precedente
+	Forward or Next	Avanti o Successivo
+	Beginning	Inizio
+	Information	Informazioni
+	Return	Ritorna
+	Automatic bulleted and numbered lists	Elenchi puntati e numerati automatici
+	JPEG images (all slides)	Immagini JPEG (tutte le diapositive)
+	Outline/RTF (.rtf)	Struttura/RTF (.rtf)
+	Width (cm):	Larghezza (cm):
+	Width (pt):	Larghezza (pt):
+	Width (px):	Larghezza (px):
+	Dictionary: {dictionary}	Dizionario: {dictionary}
+	a dictionaries folder	una cartella dei dizionari
+	No {lang} dictionary is installed, so only common misspellings are found. Put a Hunspell .aff/.dic pair in {folder}.	Nessun dizionario {lang} è installato, quindi vengono rilevati solo gli errori comuni. Inserisci una coppia Hunspell .aff/.dic in {folder}.
+	Rotation {rot}°, brightness {brightness}, contrast {contrast}	Rotazione {rot}°, luminosità {brightness}, contrasto {contrast}
+	Insert slides from {name} after the current slide:	Inserisci diapositive da {name} dopo la diapositiva corrente:
+	(no title)	(senza titolo)
+	({n} slides)	({n} diapositive)
+	Chart data	Dati del grafico
+	Outline/RTF (*.rtf)	Struttura/RTF (*.rtf)
+	Appear	Comparsa
+	Fade	Dissolvenza
+	Fly In	Volo in entrata
+	Float In	Fluttuazione in entrata
+	Wipe	Strisciamento
+	Wheel	Ruota
+	Random Bars	Barre casuali
+	Grow & Turn	Ingrandisci e ruota
+	Swivel	Rotazione
+	Bounce	Rimbalzo
+	Blinds	Persiane
+	Box	Riquadro
+	Dissolve In	Dissolvenza in entrata
+	Peek In	Sbircia in entrata
+	Strips	Strisce
+	Rise Up	Sali
+	Spinner	Girandola
+	Pulse	Pulsazione
+	Color Pulse	Pulsazione colore
+	Teeter	Oscillazione
+	Spin	Rotazione
+	Grow/Shrink	Ingrandisci/Riduci
+	Object Color	Colore oggetto
+	Complementary Color	Colore complementare
+	Line Color	Colore linea
+	Fill Color	Colore riempimento
+	Bold Flash	Lampo in grassetto
+	Disappear	Scomparsa
+	Fly Out	Volo in uscita
+	Float Out	Fluttuazione in uscita
+	Shrink & Turn	Riduci e ruota
+	Dissolve Out	Dissolvenza in uscita
+	Peek Out	Sbircia in uscita
+	Sink Down	Affonda
+	Contract	Contrai
+	Arcs	Archi
+	Turns	Rotazioni
+	Loops	Cicli
+	Diagonal Down Right	Diagonale verso il basso a destra
+	Diagonal Up Right	Diagonale verso l'alto a destra
+	Zigzag	Zigzag
+	Sine Wave	Onda sinusoidale
+	Decaying Wave	Onda smorzata
+	Heartbeat	Battito cardiaco
+	S Curve 1	Curva a S 1
+	S Curve 2	Curva a S 2
+	Stairs Down	Scale verso il basso
+	Bounce Right	Rimbalza a destra
+	Bounce Left	Rimbalza a sinistra
+	Spiral Right	Spirale a destra
+	Spiral Left	Spirale a sinistra
+	Spring	Molla
+	Funnel	Imbuto
+	Swoosh	Swoosh
+	4 Point Star	Stella a 4 punte
+	5 Point Star	Stella a 5 punte
+	6 Point Star	Stella a 6 punte
+	8 Point Star	Stella a 8 punte
+	Crescent Moon	Mezzaluna
+	Teardrop	Goccia
+	Football	Pallone da football americano
+	Plus	Più
+	Right Triangle	Triangolo rettangolo
+	Curved Square	Quadrato curvo
+	Horizontal Figure 8	Otto orizzontale
+	Vertical Figure 8	Otto verticale
+	Loop de Loop	Looping
+	Bean	Fagiolo
+	Peanut	Arachide
+	Neutron	Neutrone
+	Custom Path	Percorso personalizzato
+	Clustered Column	Istogramma a colonne raggruppate
+	Stacked Column	Istogramma a colonne impilate
+	100% Stacked Column	Istogramma a colonne impilate al 100%
+	Clustered Bar	Barre raggruppate
+	Stacked Bar	Barre impilate
+	100% Stacked Bar	Barre impilate al 100%
+	Line with Markers	Linea con indicatori
+	Stacked Line	Linee impilate
+	Stacked Area	Aree impilate
+	Pie	Torta
+	Doughnut	Ciambella
+	Scatter	Dispersione
+	Bubble	Bolle
+	Radar	Radar
+	Filled Radar	Radar pieno
+	Stock	Azionario
+	Surface	Superficie
+	Pareto	Pareto
+	Box and Whisker	Diagramma a scatola e baffi
+	Waterfall	Cascata
+	Treemap	Mappa ad albero
+	Sunburst	Raggiera
+	Map	Mappa
+	Combo	Combinato
+	Arrow up	Freccia su
+	Arrow down	Freccia giù
+	Arrow left	Freccia a sinistra
+	Arrow right	Freccia a destra
+	Chevron	Chevron
+	Check	Segno di spunta
+	Marks	Segni
+	Minus	Meno
+	Flag	Bandiera
+	Bookmark	Segnalibro
+	Award	Premio
+	Thumbs up	Pollice in su
+	Check circle	Segno di spunta in cerchio
+	People	Persone
+	Users	Utenti
+	Calendar	Calendario
+	Clock	Orologio
+	Hourglass	Clessidra
+	Timer	Timer
+	Mail	Posta
+	Communication	Comunicazione
+	Phone	Telefono
+	Message	Messaggio
+	Bell	Campanella
+	Megaphone	Megafono
+	Mention	Menzione
+	Column chart	Grafico a colonne
+	Charts	Grafici
+	Bar chart	Grafico a barre
+	Pie chart	Grafico a torta
+	Trend	Tendenza
+	Idea	Idea
+	Attachment	Allegato
+	Places	Luoghi
+	Pin	Puntina
+	Globe	Globo
+	Building	Edificio
+	Compass	Bussola
+	Briefcase	Valigetta
+	Clapperboard	Ciak
+	Music	Musica
+	Objects	Oggetti
+	Alert	Avviso
+	Key	Chiave
+	Bolt	Fulmine
+	Sun	Sole
+	Moon	Luna
+	Cloud	Nuvola
+	Missing slide title	Titolo della diapositiva mancante
+	Link text is not descriptive	Il testo del collegamento non è descrittivo
+	Missing alternative text	Testo alternativo mancante
+	Alternative text is a file name	Il testo alternativo è un nome di file
+	Table has no header row	La tabella non ha una riga di intestazione
+	Briefing	Briefing
+	Lesson	Lezione
+	Pitch	Pitch
+	Field Notes	Note sul campo
+	Quarterly	Trimestrale
+	Evening Talk	Conferenza serale
+	Vertical Bullet List	Elenco puntato verticale
+	Basic Block List	Elenco a blocchi di base
+	Horizontal Bullet List	Elenco puntato orizzontale
+	Basic Chevron Process	Processo a chevron di base
+	Vertical Process	Processo verticale
+	Step Up Process	Processo a gradini
+	Block Cycle	Ciclo a blocchi
+	Basic Radial	Radiale di base
+	Basic Pyramid	Piramide di base
+	Inverted Pyramid	Piramide invertita
+	Basic Matrix	Matrice di base
+	Titled Matrix	Matrice con titolo
+	Vertical Picture List	Elenco di immagini verticale
+	Picture Caption List	Elenco di immagini con didascalia
+	Picture Accent Process	Processo con immagini in evidenza
+	Horizontal Picture List	Elenco di immagini orizzontale
+	Basic Timeline	Sequenza temporale di base
+	Basic Venn	Venn di base
+	Basic Target	Bersaglio di base
+	Text Cycle	Ciclo di testo
+	Continuous Cycle	Ciclo continuo
+	Horizontal Hierarchy	Gerarchia orizzontale
+	Grid Matrix	Matrice a griglia
+	Gear	Ingranaggio
+	Segmented Cycle	Ciclo segmentato
+	Multidirectional Cycle	Ciclo multidirezionale
+	Organization Chart	Organigramma
+	Half Circle Organization Chart	Organigramma a semicerchio
+	Cycle Matrix	Matrice ciclica
+	Segmented Pyramid	Piramide segmentata
+	Basic Pie	Torta di base
+	Name and Title Organization Chart	Organigramma con nomi e titoli
+	Vertical Box List	Elenco di riquadri verticale
+	Trapezoid List	Elenco a trapezi
+	Table List	Elenco a tabella
+	Accent Process	Processo di evidenza
+	Continuous Block Process	Processo a blocchi continui
+	Basic Bending Process	Processo curvo di base
+	Linear Venn	Venn lineare
+	Stacked Venn	Venn impilato
+	Nested Target	Bersaglio annidato
+	Letter (8.5 × 11 in)	Lettera (8,5 × 11 in)
+	A4 (210 × 297 mm)	A4 (210 × 297 mm)
+	Legal (8.5 × 14 in)	Legal (8,5 × 14 in)
+	A3 (297 × 420 mm)	A3 (297 × 420 mm)
+	Geometric	Geometrica
+	Editorial	Editoriale
+	Humanist	Umanistica
+	Friendly	Amichevole
+	Neutral	Neutra
+	Office Compatible	Compatibile con Office
+	Times / Arial	Times / Arial
+	Sunset	Tramonto
+	Forest	Foresta
+	Crisp	Nitido
+	Lift	Rilievo
+	Plain	Semplice
+	Ocean	Oceano
+	Berry	Bacca
+	Basic Shapes	Forme di base
+	Rectangles	Rettangoli
+	Block Arrows	Frecce a blocchi
+	Equation Shapes	Forme per equazioni
+	Flowchart	Diagramma di flusso
+	Stars and Banners	Stelle e banner
+	Callouts	Callout
+	Hyperlink	Collegamento ipertestuale
+	Followed Hyperlink	Collegamento ipertestuale visitato
+	Text/Background - Dark 1	Testo/Sfondo - Scuro 1
+	Text/Background - Dark 2	Testo/Sfondo - Scuro 2
+	Text/Background - Light 1	Testo/Sfondo - Chiaro 1
+	Text/Background - Light 2	Testo/Sfondo - Chiaro 2
+	■ Stop	■ Arresta
+	▶ Play From	▶ Riproduci da
+	▶ Play All	▶ Riproduci tutto
+	Pictures are already at or below that resolution	Le immagini hanno già questa risoluzione o una inferiore
+	{title} — Edited	{title} — Modificato
+	About {app}	Informazioni su {app}
+	Page {p} of {n}	Pagina {p} di {n}
+	Capture	Acquisisci
+	Link to:	Collega a:
+	Existing File or Web Page	File o pagina Web esistente
+	Place in This Document	Posto in questo documento
+	E-mail Address	Indirizzo e-mail
+	Before text	Prima del testo
+	After text	Dopo il testo
+	Spacing before	Spaziatura prima
+	Spacing after	Spaziatura dopo
+	Default tab stops:	Tabulazioni predefinite:
+	Check Spelling	Controllo ortografico
+	Not in Dictionary:	Non presente nel dizionario:
+	Change To:	Cambia in:
+	Suggestions:	Suggerimenti:
+	Spell check complete.	Controllo ortografico completato.
+	More Colors…	Altri colori…
+@plural	{n} Column|{n} Columns	{n} colonna|{n} colonne
+@plural	{n} Slide|{n} Slides	{n} diapositiva|{n} diapositive
+	Scale Height	Altezza scala
+	Scale Width	Larghezza scala

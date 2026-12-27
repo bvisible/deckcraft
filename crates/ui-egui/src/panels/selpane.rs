@@ -173,7 +173,8 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
     let mut commands = Vec::new();
     toolbar(ui, !selected.is_empty(), &mut commands);
     let source = Shown { rows: &rows, collapsed: &app.selpane.collapsed };
-    let out = List::new("Selection")
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    let out = List::new(tl!("Selection"))
         .id(list_id(uid))
         .tree(true)
         .selection(Bind::given(selection))
@@ -289,10 +290,11 @@ fn click(state: &mut State, rows: &[Row], change: &SelectionChange<u32>, shift: 
 
 fn context_menu(ui: &mut Ui, response: &egui::Response, uid: u64, row: &Row, commands: &mut Vec<Command>) {
     let entries = [
-        Entry::new("arrange.bringToFront", "Bring to Front"),
-        Entry::new("arrange.bringForward", "Bring Forward"),
-        Entry::new("arrange.sendBackward", "Send Backward"),
-        Entry::new("arrange.sendToBack", "Send to Back"),
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        Entry::new("arrange.bringToFront", tl!("Bring to Front")),
+        Entry::new("arrange.bringForward", tl!("Bring Forward")),
+        Entry::new("arrange.sendBackward", tl!("Send Backward")),
+        Entry::new("arrange.sendToBack", tl!("Send to Back")),
         Entry::separator(),
         Entry::new("rename", tl!("Rename")),
         Entry::new("shape.visible", if row.hidden { "Show" } else { "Hide" }),

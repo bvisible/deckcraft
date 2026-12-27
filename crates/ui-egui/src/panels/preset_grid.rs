@@ -63,7 +63,8 @@ fn preset_grid_with_style<K: Clone + Eq + std::hash::Hash + Send + Sync + 'stati
         .natural_height(true)
         .selection(Bind::given(selection))
         .show_items(ui, &source, &mut |key, item| {
-            let label = presets[item.at].1.clone();
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            let label = craft::ui::runtime::env::Label::from(tl!(presets[item.at].1.as_str()).to_string());
             let paint = &paint;
             let key = key.clone();
             Tile::new(label.clone()).tooltip(label).thumb(aspect, move |cx, rect| paint(cx, rect, &key))

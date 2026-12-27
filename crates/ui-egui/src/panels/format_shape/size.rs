@@ -46,12 +46,14 @@ pub(super) fn tab(app: &mut SlideApp, ui: &mut Ui, sh: &deckcraft_model::Shape, 
                 run(app, "shape.resize", params);
             }
         }
-        if let Some(value) = number(ui, "Rotation", x.rot, None, UnitKind::Degrees, true) {
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        if let Some(value) = number(ui, tl!("Rotation"), x.rot, None, UnitKind::Degrees, true) {
             run(app, "shape.rotate", json!({"deg": value}));
         }
         for (label, value, base, key) in [("Scale Height", x.h, base_h, "h"), ("Scale Width", x.w, base_w, "w")] {
             let percent = if base > 0.0 { value / base * 100.0 } else { 100.0 };
-            if let Some(value) = number(ui, label, percent, None, UnitKind::Percent, single) {
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            if let Some(value) = number(ui, tl!(label), percent, None, UnitKind::Percent, single) {
                 let mut params = json!({key: base * value / 100.0});
                 if locked {
                     params["lockAspect"] = json!(true);

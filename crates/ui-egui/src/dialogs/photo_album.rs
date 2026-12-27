@@ -121,7 +121,8 @@ pub(crate) fn open(app: &SlideApp, ctx: &egui::Context, params: &Value) -> Hoste
             Stack::new()
                 .show(ui, |ui, _| {
                     let Ok(mut list) = items(fields) else {
-                        Text::new("The picture list is invalid").show(ui);
+                        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                        Text::new(tl!("The picture list is invalid")).show(ui);
                         return;
                     };
                     let mut sel = selected(fields, &list);
@@ -129,7 +130,8 @@ pub(crate) fn open(app: &SlideApp, ctx: &egui::Context, params: &Value) -> Hoste
                     let mut edited = false;
                     let mut selection = sel.map(Selection::single).unwrap_or_default();
                     Text::new(tl!("Pictures in album")).show(ui);
-                    let output = List::new("Pictures in album")
+                    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                    let output = List::new(tl!("Pictures in album"))
                         .select(SelectMode::Single)
                         .selection(Bind::bound(&mut selection))
                         .min_rows(5)
@@ -149,7 +151,8 @@ pub(crate) fn open(app: &SlideApp, ctx: &egui::Context, params: &Value) -> Hoste
                     let mut text = fields.text("boxText").unwrap_or("Text Box").to_string();
                     Row::new().show(ui, |ui, _| {
                         let can_pick = Host::of(ui).files().can_pick();
-                        let add = Button::new(tl!("Add Pictures…")).enabled(can_pick).tooltip("Pass pictures to insert.photoAlbum").show(ui);
+                        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                        let add = Button::new(tl!("Add Pictures…")).enabled(can_pick).tooltip(tl!("Pass pictures to insert.photoAlbum")).show(ui);
                         if clicked(&add) {
                             context.request_action("addPictures");
                         }
@@ -177,7 +180,8 @@ pub(crate) fn open(app: &SlideApp, ctx: &egui::Context, params: &Value) -> Hoste
                         // #1488 showed this caption translated; a caption the words left in English is looked up here.
                         let caption = Env::of(ui).words::<AlbumWords>().text_box_caption.clone();
                         Text::new(crate::i18n::t(caption.as_str()).to_owned()).show(ui);
-                        let edit = TextField::new("Text box", Bind::bound(&mut text)).show(ui);
+                        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                        let edit = TextField::new(tl!("Text box"), Bind::bound(&mut text)).show(ui);
                         if edit.value().is_some() {
                             fields.set("boxText", text.clone());
                         }
@@ -193,7 +197,8 @@ pub(crate) fn open(app: &SlideApp, ctx: &egui::Context, params: &Value) -> Hoste
         })
         .companions(["sel", "boxText"])
         .full_width();
-        let options = Param::custom("pictureOptions", "Picture options", |ui, fields, _| {
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        let options = Param::custom("pictureOptions", tl!("Picture options"), |ui, fields, _| {
             Stack::new()
                 .show(ui, |ui, _| {
                     let Ok(mut list) = items(fields) else { return };
@@ -279,9 +284,10 @@ pub(crate) fn open(app: &SlideApp, ctx: &egui::Context, params: &Value) -> Hoste
                     Some("DeckCraft".into()),
                 ),
             ),
-            Param::new("album", "Album", ParamKind::int(None, None, 0)).shown(false),
-            Param::new("editing", "Editing an album", ParamKind::bool(false)).shown(false),
-            Param::new("themeWas", "Opening theme", ParamKind::text("")).shown(false),
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            Param::new("album", tl!("Album"), ParamKind::int(None, None, 0)).shown(false),
+            Param::new("editing", tl!("Editing an album"), ParamKind::bool(false)).shown(false),
+            Param::new("themeWas", tl!("Opening theme"), ParamKind::text("")).shown(false),
         ];
         ParamDialog::new("photoAlbum", tl!("Photo Album"), rows)
             .values(Bind::bound(fields))

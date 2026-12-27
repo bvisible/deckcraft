@@ -322,7 +322,8 @@ fn fill_options(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
             Some(Fill::Picture(pf)) => ((1.0 - pf.alpha.unwrap_or(1.0)) * 100.0) as f32,
             fill => solid_fill_transparency_percent(fill.as_ref()),
         };
-        if let Some(shown) = slider(ui, "Transparency", f64::from(seed), 0.0..=100.0, UnitKind::Percent, TRANSPARENCY_DECIMALS)
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        if let Some(shown) = slider(ui, tl!("Transparency"), f64::from(seed), 0.0..=100.0, UnitKind::Percent, TRANSPARENCY_DECIMALS)
             && let Some(value) = fill_transparency_to_apply(shown as f32, seed)
         {
             run(app, "shape.fill", json!({"transparency": value}));
@@ -366,12 +367,14 @@ fn line_options(app: &mut SlideApp, ui: &mut Ui, sh: &Shape) {
         };
         run(app, "shape.line", params);
     }
-    color_row(app, ui, &format!("shape:{}:line", sh.id.0), "Color", Some("No Outline"), |app, pick| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    color_row(app, ui, &format!("shape:{}:line", sh.id.0), "Color", Some(tl!("No Outline")), |app, pick| {
         let params = pick.map_or_else(|| json!({"none": true}), |color| json!({"color": cref_param(&color)}));
         run(app, "shape.line", params);
     });
     let width = sh.line.as_ref().and_then(|line| line.width).unwrap_or(0.75);
-    if let Some(value) = number(ui, "Width", width, 0.25, UnitKind::Points) {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    if let Some(value) = number(ui, tl!("Width"), width, 0.25, UnitKind::Points) {
         run(app, "shape.line", json!({"width": value.max(0.0)}));
     }
     let dash = match sh.line.as_ref().and_then(|line| line.dash.as_ref()) {
@@ -619,7 +622,8 @@ pub(crate) fn text_transparency_of(sh: &deckcraft_model::Shape) -> f64 {
 
 /// Edits the selected text's transparency without a draft shared across shapes.
 pub(crate) fn text_transparency_slider(app: &mut SlideApp, ui: &mut Ui, sh: &deckcraft_model::Shape) {
-    if let Some(value) = slider(ui, "Transparency", text_transparency_of(sh) * 100.0, 0.0..=100.0, UnitKind::Percent, TRANSPARENCY_DECIMALS) {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    if let Some(value) = slider(ui, tl!("Transparency"), text_transparency_of(sh) * 100.0, 0.0..=100.0, UnitKind::Percent, TRANSPARENCY_DECIMALS) {
         run(app, "format.textTransparency", json!({"value": value / 100.0}));
     }
 }

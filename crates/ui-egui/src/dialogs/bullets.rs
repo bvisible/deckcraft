@@ -83,11 +83,13 @@ pub(crate) fn open(_app: &SlideApp, ctx: &Context, params: &Value) -> HostedPara
         ];
         let tabs = vec![
             ParamTab::new(
-                "Bulleted",
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                tl!("Bulleted"),
                 vec![
                     styles(
                         "char",
-                        "Bullets",
+                        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                        tl!("Bullets"),
                         &[("•", "•"), ("○", "○"), ("■", "■"), ("□", "□"), ("◆", "◆"), ("➢", "➢"), ("✓", "✓"), ("–", "–"), ("★", "★")],
                         "•",
                         false,
@@ -97,11 +99,13 @@ pub(crate) fn open(_app: &SlideApp, ctx: &Context, params: &Value) -> HostedPara
                 ],
             ),
             ParamTab::new(
-                "Numbered",
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                tl!("Numbered"),
                 vec![
                     styles(
                         "scheme",
-                        "Numbering",
+                        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                        tl!("Numbering"),
                         &[
                             ("arabicPeriod", "1. 2. 3."),
                             ("arabicParenR", "1) 2) 3)"),

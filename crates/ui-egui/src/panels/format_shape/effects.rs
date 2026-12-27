@@ -76,14 +76,16 @@ pub(super) fn tab(app: &mut SlideApp, ui: &mut Ui, sh: &deckcraft_model::Shape) 
         if let Some(value) = effect_presets::glow_row(ui, radius) {
             run(app, "shape.effects", json!({"glowProps": {"radius": value}}));
         }
-        if let Some(value) = slider(ui, "Size", radius, 0.0..=150.0, UnitKind::Points) {
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        if let Some(value) = slider(ui, tl!("Size"), radius, 0.0..=150.0, UnitKind::Points) {
             run(app, "shape.effects", json!({"glowProps": {"radius": value}}));
         }
         if let Some(glow) = &fx.glow {
             color_row(app, ui, &format!("shape:{}:glow", sh.id.0), "Color", None, |app, color| {
                 run(app, "shape.effects", json!({"glowProps": {"color": color.as_ref().map(cref_param)}}));
             });
-            if let Some(value) = slider(ui, "Transparency", (1.0 - glow.color.alpha()) * 100.0, 0.0..=100.0, UnitKind::Percent) {
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            if let Some(value) = slider(ui, tl!("Transparency"), (1.0 - glow.color.alpha()) * 100.0, 0.0..=100.0, UnitKind::Percent) {
                 run(app, "shape.effects", json!({"glowProps": {"transparency": value * 0.01}}));
             }
         }
@@ -93,7 +95,8 @@ pub(super) fn tab(app: &mut SlideApp, ui: &mut Ui, sh: &deckcraft_model::Shape) 
         if let Some(value) = effect_presets::soft_edge_row(ui, radius) {
             run(app, "shape.effects", json!({"softEdges": value}));
         }
-        if let Some(value) = slider(ui, "Size", radius, 0.0..=50.0, UnitKind::Points) {
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        if let Some(value) = slider(ui, tl!("Size"), radius, 0.0..=50.0, UnitKind::Points) {
             run(app, "shape.effects", json!({"softEdges": value}));
         }
     });
@@ -155,12 +158,14 @@ fn three_d_options(app: &mut SlideApp, ui: &mut Ui, shape_id: u32, raw: Option<&
         for (label, key, bevel) in [("Top bevel", "bevelTop", &shape.top), ("Bottom bevel", "bevelBottom", &shape.bottom)] {
             three_d_combo(app, ui, label, key, bevel.as_ref().map_or("none", |bevel| bevel.preset.as_str()), &bevels);
             if let Some(bevel) = bevel {
-                three_d_number(app, ui, "Width", bevel.w, UnitKind::Points, &format!("{key}W"));
-                three_d_number(app, ui, "Height", bevel.h, UnitKind::Points, &format!("{key}H"));
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                three_d_number(app, ui, tl!("Width"), bevel.w, UnitKind::Points, &format!("{key}W"));
+                three_d_number(app, ui, tl!("Height"), bevel.h, UnitKind::Points, &format!("{key}H"));
             }
         }
-        three_d_number(app, ui, "Depth", shape.depth, UnitKind::Points, "depth");
-        three_d_number(app, ui, "Contour", shape.contour, UnitKind::Points, "contour");
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        three_d_number(app, ui, tl!("Depth"), shape.depth, UnitKind::Points, "depth");
+        three_d_number(app, ui, tl!("Contour"), shape.contour, UnitKind::Points, "contour");
         three_d_combo(app, ui, "Material", "material", &shape.material, MATERIALS);
         three_d_combo(app, ui, "Lighting", "lighting", &shape.light, LIGHTS);
     });
@@ -170,7 +175,8 @@ fn three_d_options(app: &mut SlideApp, ui: &mut Ui, shape_id: u32, raw: Option<&
         for (label, value, key) in [("X Rotation", rx, "rotX"), ("Y Rotation", ry, "rotY"), ("Z Rotation", rz, "rotZ")] {
             three_d_number(app, ui, label, value, UnitKind::Degrees, key);
         }
-        three_d_number(app, ui, "Distance from ground", shape.z, UnitKind::Points, "z");
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        three_d_number(app, ui, tl!("Distance from ground"), shape.z, UnitKind::Points, "z");
         if Button::new(Word::plain(tl!("Reset 3-D"))).enabled(raw.is_some()).show(ui).clicked() {
             run(app, "shape.effects", json!({"threeD": {"reset": true}}));
         }

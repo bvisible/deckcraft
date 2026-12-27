@@ -200,7 +200,10 @@ fn slide_items(app: &mut SlideApp, ui: &mut Ui) {
         let layouts: Vec<(String, u32)> = app
             .session
             .active()
-            .and_then(|st| st.doc.masters.first().map(|master| master.layouts.iter().map(|layout| (layout.name.clone(), layout.id.0)).collect()))
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            .and_then(|st| {
+                st.doc.masters.first().map(|master| master.layouts.iter().map(|layout| (tl!(&layout.name).to_owned(), layout.id.0)).collect())
+            })
             .unwrap_or_default();
         for (name, id) in layouts {
             MenuItem::command(CommandRef::with_params("slide.layout", json!({"layout": id}))).label(name).show(ui);

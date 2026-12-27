@@ -15,7 +15,8 @@ pub(crate) fn playback(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
         .active()
         .and_then(|d| d.selected_shapes().into_iter().find_map(|s| if let ShapeKind::Media(m) = &s.kind { Some(m.clone()) } else { None }));
     let playing = app.session.active().and_then(|d| d.selection.shapes.first().copied()).is_some_and(|id| app.media.is_playing(id));
-    row.group(RibbonGroup::new("media.playback", "Playback", Icon::Play.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("media.playback", tl!("Playback"), Icon::Play.id().into()), |ui| {
         Button::command("media.toggle")
             .icon(if playing { Icon::Pause } else { Icon::Play }.id())
             .label(if playing { tl!("Pause") } else { tl!("Play") })
@@ -28,7 +29,8 @@ pub(crate) fn playback(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .arrangement(Arrangement::Stacked)
             .show(ui);
     });
-    row.group(RibbonGroup::new("media.options", "Media Options", Icon::Play.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("media.options", tl!("Media Options"), Icon::Play.id().into()), |ui| {
         for column in [
             [
                 ("Start Automatically", "autoplay", m.as_ref().is_some_and(|x| x.autoplay)),
@@ -50,7 +52,8 @@ pub(crate) fn playback(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             });
         }
     });
-    row.group(RibbonGroup::new("media.volume", "Volume", Icon::Volume.id().into()), |ui| {
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    row.group(RibbonGroup::new("media.volume", tl!("Volume"), Icon::Volume.id().into()), |ui| {
         let opener = Button::new(tl!("Volume"))
             .icon(Icon::Volume.id())
             .arrangement(Arrangement::Stacked)

@@ -112,11 +112,8 @@ pub(crate) fn picture_format(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             .show(ui);
         Menu::new(tl!("Artistic Effects")).opened_by(&opener.response, Trigger::Click).show(ui, |ui, cx| {
             for (effect, label) in std::iter::once(("none", "None")).chain(deckcraft_engine::cmd::artistic::EFFECTS.iter().copied()) {
-                if MenuItem::command(CommandRef::with_params("picture.artisticEffect", json!({"effect": effect})))
-                    .label(if effect == "none" { tl!(label) } else { label })
-                    .show(ui)
-                    .ran
-                {
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                if MenuItem::command(CommandRef::with_params("picture.artisticEffect", json!({"effect": effect}))).label(tl!(label)).show(ui).ran {
                     cx.request_close();
                 }
             }
@@ -245,7 +242,8 @@ pub(super) fn style_grid(
         let label = styles.iter().find(|(key, _)| key == id).map(|(_, label)| label.clone()).unwrap_or_default();
         let id = id.clone();
         let paint = &paint;
-        Tile::new(label).thumb(aspect, move |cx, rect| paint(cx, rect, &id))
+        // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+        Tile::new(tl!(&label).to_owned()).thumb(aspect, move |cx, rect| paint(cx, rect, &id))
     });
     let mut picked = None;
     for event in out.response.events {

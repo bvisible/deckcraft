@@ -356,3 +356,361 @@
 	日本語	Japanisch
 	한국어	Koreanisch
 	DeckCraft can't save {original} in its file type; choose a name to save a copy as .{ext}	DeckCraft kann {original} nicht in seinem Dateityp speichern; wählen Sie einen Namen, um eine Kopie als .{ext} zu speichern
+	{a}, {b}, {c} and {n} more	{a}, {b}, {c} und {n} weitere
+	{font} isn't installed on this computer. Text that uses it is shown in a similar font.	Die Schriftart {font} ist auf diesem Computer nicht installiert. Text, der sie verwendet, wird in einer ähnlichen Schriftart angezeigt.
+	{fonts} aren't installed on this computer. Text that uses them is shown in a similar font.	Die Schriftarten {fonts} sind auf diesem Computer nicht installiert. Text, der sie verwendet, wird in einer ähnlichen Schriftart angezeigt.
+	Customize	Anpassen
+	Create Graphic	Grafik erstellen
+	Proofing	Korrekturhilfen
+	Set Up	Einrichten
+	Rehearse	Proben
+	Show Options	Optionen der Bildschirmpräsentation
+	Edit Master	Folienmaster bearbeiten
+	Master Layout	Masterlayout
+	Placeholders	Platzhalter
+	Page Layout	Seitenlayout
+	Slides Per Page	Folien pro Seite
+	Advanced Animation	Erweiterte Animation
+	Media Options	Medienoptionen
+	Draw Borders	Rahmen zeichnen
+	Rows & Columns	Zeilen und Spalten
+	Illustrations	Illustrationen
+	Chart types	Diagrammtypen
+	Decorative Text styles	Dekorative Textformate
+	Insert Shapes	Formen einfügen
+	Decorative Text Styles	Dekorative Textformate
+	Transition to This Slide	Übergang zu dieser Folie
+	Diagram layouts	Diagrammlayouts
+	Slide layouts	Folienlayouts
+	Presentation Views	Präsentationsansichten
+	Master Views	Masteransichten
+	Zoom kind	Zoomart
+	Text box	Textfeld
+	Picture options	Bildoptionen
+	Album	Album
+	Editing an album	Album bearbeiten
+	Opening theme	Eröffnungsdesign
+	Available formats	Verfügbare Formate
+	(dictionary)	(Wörterbuch)
+	Window status bar	Fensterstatusleiste
+	Slide {slide} of {count}	Folie {slide} von {count}
+	{language} (not checked)	{language} (nicht geprüft)
+	Slide canvas	Folienfläche
+	Slide pasteboard	Folienarbeitsfläche
+	Canvas scroll bars	Bildlaufleisten der Fläche
+	Remove Section && Slides	Abschnitt && Folien entfernen
+	Slide {number}	Folie {number}
+	★ {kind}	★ {kind}
+	This slide has no title placeholder.	Diese Folie hat keinen Titelplatzhalter.
+	Slide {n} of {N}	Folie {n} von {N}
+	Next slide	Nächste Folie
+	Slide show	Bildschirmpräsentation
+	Slide show pasteboard	Arbeitsfläche der Bildschirmpräsentation
+	Media controls	Mediensteuerung
+	Popup blocked. Allow popups, then click to retry.	Pop-up blockiert. Lassen Sie Pop-ups zu und klicken Sie erneut.
+	Open presenter window	Referentenansicht öffnen
+	Presenter View — DeckCraft	Referentenansicht — DeckCraft
+	First {n} slides	Erste {n} Folien
+	Go to slide	Zu Folie wechseln
+	Slide {slide}   Total {total}	Folie {slide}   Gesamt {total}
+	Slide show controls	Steuerelemente der Bildschirmpräsentation
+	Background fill	Hintergrundfüllung
+	Stop color	Endfarbe
+	Light horizontal	Hell horizontal
+	Light vertical	Hell vertikal
+	Dark horizontal	Dunkel horizontal
+	Dark vertical	Dunkel vertikal
+	Narrow horizontal	Schmal horizontal
+	Narrow vertical	Schmal vertikal
+	Dashed horizontal	Gestrichelt horizontal
+	Dashed vertical	Gestrichelt vertikal
+	Downward diagonal	Abwärts diagonal
+	Upward diagonal	Aufwärts diagonal
+	Light downward diagonal	Hell abwärts diagonal
+	Light upward diagonal	Hell aufwärts diagonal
+	Dark downward diagonal	Dunkel abwärts diagonal
+	Dark upward diagonal	Dunkel aufwärts diagonal
+	Wide downward diagonal	Breit abwärts diagonal
+	Wide upward diagonal	Breit aufwärts diagonal
+	Dashed downward diagonal	Gestrichelt abwärts diagonal
+	Dashed upward diagonal	Gestrichelt aufwärts diagonal
+	Diagonal cross	Diagonales Kreuz
+	Small checkerboard	Kleines Karomuster
+	Large checkerboard	Grosses Karomuster
+	Small grid	Kleines Gittermuster
+	Large grid	Grosses Gittermuster
+	Dotted grid	Gepunktetes Gitter
+	Small confetti	Kleines Konfetti
+	Large confetti	Grosses Konfetti
+	Horizontal brick	Horizontale Ziegel
+	Diagonal brick	Diagonale Ziegel
+	Solid diamond	Volle Rauten
+	Outlined diamond	Umrissene Rauten
+	Dotted diamond	Gepunktete Rauten
+	Plaid	Karo
+	Sphere	Kugel
+	Weave	Gewebe
+	Shingle	Schindeln
+	Trellis	Gitterwerk
+	Zig zag	Zickzack
+	Slide inserted after {slide}	Folie nach {slide} eingefügt
+	Slide {slide} deleted	Folie {slide} gelöscht
+	Slide {slide} changed	Folie {slide} geändert
+	Format options	Formatierungsoptionen
+	Picture Corrections	Bildkorrekturen
+	Fill type	Füllungstyp
+	Line type	Linientyp
+	Round dot	Runder Punkt
+	Dash dot	Strich-Punkt
+	Long dash	Langer Strich
+	Synonyms	Synonyme
+	Word	Wort
+	No glow	Kein Leuchten
+	No soft edges	Keine weichen Kanten
+	{radius} pt glow	{radius} pt Leuchten
+	{radius} pt soft edges	{radius} pt weiche Kanten
+	No shadow	Kein Schatten
+	Outer shadow	Äusserer Schatten
+	Bottom shadow	Schatten unten
+	Centered shadow	Zentrierter Schatten
+	Inner shadow	Innerer Schatten
+	Perspective shadow	Perspektivischer Schatten
+	Masters	Master
+	Has animation or transition	Hat Animation oder Übergang
+	{name} Slide Master	Folienmaster {name}
+	{name} ({count})	{name} ({count})
+	{label} color	Farbe {label}
+	Layout ideas	Layoutideen
+	Presentation themes	Präsentationsdesigns
+	Straight Segment	Gerades Segment
+	Curved Segment	Gekrümmtes Segment
+	Width (cm):	Breite (cm):
+	Width (pt):	Breite (pt):
+	Width (px):	Breite (px):
+	Dictionary: {dictionary}	Wörterbuch: {dictionary}
+	Rotation {rot}°, brightness {brightness}, contrast {contrast}	Drehung {rot}°, Helligkeit {brightness}, Kontrast {contrast}
+	(no title)	(ohne Titel)
+	({n} slides)	({n} Folien)
+	Chart data	Diagrammdaten
+	Appear	Erscheinen
+	Fade	Verblassen
+	Fly In	Einfliegen
+	Float In	Hineinschweben
+	Wipe	Wischen
+	Wheel	Rad
+	Random Bars	Zufallsbalken
+	Grow & Turn	Vergrössern und drehen
+	Swivel	Schwenken
+	Bounce	Hüpfen
+	Blinds	Jalousie
+	Box	Kasten
+	Dissolve In	Auflösen
+	Peek In	Hereinschieben
+	Strips	Streifen
+	Rise Up	Aufsteigen
+	Spinner	Kreisel
+	Pulse	Pulsieren
+	Color Pulse	Farbpulsieren
+	Teeter	Wippen
+	Spin	Drehen
+	Grow/Shrink	Vergrössern/Verkleinern
+	Object Color	Objektfarbe
+	Complementary Color	Komplementärfarbe
+	Line Color	Linienfarbe
+	Fill Color	Füllfarbe
+	Bold Flash	Fettes Blitzen
+	Disappear	Verschwinden
+	Fly Out	Ausfliegen
+	Float Out	Hinausschweben
+	Shrink & Turn	Verkleinern und drehen
+	Dissolve Out	Ausblenden
+	Peek Out	Hinausschieben
+	Sink Down	Absinken
+	Contract	Zusammenziehen
+	Arcs	Bögen
+	Turns	Drehungen
+	Loops	Schleifen
+	Diagonal Down Right	Diagonal nach unten rechts
+	Diagonal Up Right	Diagonal nach oben rechts
+	Zigzag	Zickzack
+	Sine Wave	Sinuswelle
+	Decaying Wave	Abklingende Welle
+	Heartbeat	Herzschlag
+	S Curve 1	S-Kurve 1
+	S Curve 2	S-Kurve 2
+	Stairs Down	Treppe abwärts
+	Bounce Right	Nach rechts hüpfen
+	Bounce Left	Nach links hüpfen
+	Spiral Right	Spirale rechts
+	Spiral Left	Spirale links
+	Spring	Feder
+	Swoosh	Schwung
+	4 Point Star	4-Zackiger Stern
+	5 Point Star	5-Zackiger Stern
+	6 Point Star	6-Zackiger Stern
+	8 Point Star	8-Zackiger Stern
+	Crescent Moon	Halbmond
+	Teardrop	Träne
+	Football	American Football
+	Plus	Plus
+	Right Triangle	Rechtwinkliges Dreieck
+	Curved Square	Gebogenes Quadrat
+	Horizontal Figure 8	Horizontale Acht
+	Vertical Figure 8	Vertikale Acht
+	Loop de Loop	Looping
+	Bean	Bohne
+	Peanut	Erdnuss
+	Neutron	Neutron
+	Custom Path	Benutzerdefinierter Pfad
+	Pareto	Pareto
+	Treemap	Treemap
+	Sunburst	Sunburst
+	Arrow up	Pfeil nach oben
+	Arrow down	Pfeil nach unten
+	Arrow left	Pfeil nach links
+	Arrow right	Pfeil nach rechts
+	Chevron	Winkel
+	Check	Häkchen
+	Marks	Zeichen
+	Minus	Minus
+	Flag	Flagge
+	Bookmark	Lesezeichen
+	Award	Auszeichnung
+	Thumbs up	Daumen hoch
+	Check circle	Häkchen im Kreis
+	Warning	Warnung
+	People	Personen
+	Users	Benutzer
+	Hand	Hand
+	Calendar	Kalender
+	Clock	Uhr
+	Hourglass	Sanduhr
+	Timer	Timer
+	Mail	E-Mail
+	Communication	Kommunikation
+	Phone	Telefon
+	Message	Nachricht
+	Bell	Glocke
+	Megaphone	Megafon
+	Mention	Erwähnung
+	Column chart	Säulendiagramm
+	Charts	Diagramme
+	Bar chart	Balkendiagramm
+	Pie chart	Kreisdiagramm
+	Trend	Trend
+	Idea	Idee
+	Attachment	Anhang
+	Places	Orte
+	Pin	Stecknadel
+	Globe	Globus
+	Building	Gebäude
+	Compass	Kompass
+	Briefcase	Aktentasche
+	Clapperboard	Filmklappe
+	Music	Musik
+	Objects	Objekte
+	Alert	Alarm
+	Key	Schlüssel
+	Bolt	Blitz
+	Sun	Sonne
+	Moon	Mond
+	Cloud	Wolke
+	Link text is not descriptive	Linktext ist nicht aussagekräftig
+	Alternative text is a file name	Alternativtext ist ein Dateiname
+	Table has no header row	Tabelle hat keine Kopfzeile
+	Briefing	Briefing
+	Lesson	Lektion
+	Pitch	Pitch
+	Field Notes	Feldnotizen
+	Quarterly	Quartalsbericht
+	Evening Talk	Abendvortrag
+	Vertical Bullet List	Vertikale Aufzählungsliste
+	Basic Block List	Einfache Blockliste
+	Horizontal Bullet List	Horizontale Aufzählungsliste
+	Basic Chevron Process	Einfacher Winkelprozess
+	Vertical Process	Vertikaler Prozess
+	Step Up Process	Stufenprozess
+	Block Cycle	Blockzyklus
+	Basic Radial	Einfaches Radialdiagramm
+	Basic Pyramid	Einfache Pyramide
+	Inverted Pyramid	Umgekehrte Pyramide
+	Basic Matrix	Einfache Matrix
+	Titled Matrix	Matrix mit Titel
+	Vertical Picture List	Vertikale Bildliste
+	Picture Caption List	Bildliste mit Beschriftung
+	Picture Accent Process	Bildakzentprozess
+	Horizontal Picture List	Horizontale Bildliste
+	Basic Timeline	Einfache Zeitleiste
+	Basic Venn	Einfaches Venn-Diagramm
+	Basic Target	Einfache Zielscheibe
+	Text Cycle	Textzyklus
+	Continuous Cycle	Fortlaufender Zyklus
+	Horizontal Hierarchy	Horizontale Hierarchie
+	Grid Matrix	Gittermatrix
+	Gear	Zahnrad
+	Segmented Cycle	Segmentierter Zyklus
+	Multidirectional Cycle	Multidirektionaler Zyklus
+	Organization Chart	Organigramm
+	Half Circle Organization Chart	Halbkreis-Organigramm
+	Cycle Matrix	Zyklusmatrix
+	Segmented Pyramid	Segmentierte Pyramide
+	Basic Pie	Einfaches Kreisdiagramm
+	Name and Title Organization Chart	Organigramm mit Namen und Titeln
+	Vertical Box List	Vertikale Kastenliste
+	Trapezoid List	Trapezliste
+	Table List	Tabellenliste
+	Accent Process	Akzentprozess
+	Continuous Block Process	Fortlaufender Blockprozess
+	Basic Bending Process	Einfacher Biegeprozess
+	Linear Venn	Lineares Venn-Diagramm
+	Stacked Venn	Gestapeltes Venn-Diagramm
+	Nested Target	Verschachtelte Zielscheibe
+	Letter (8.5 × 11 in)	Letter (8,5 × 11 Zoll)
+	A4 (210 × 297 mm)	A4 (210 × 297 mm)
+	Legal (8.5 × 14 in)	Legal (8,5 × 14 Zoll)
+	A3 (297 × 420 mm)	A3 (297 × 420 mm)
+	Geometric	Geometrisch
+	Editorial	Redaktionell
+	Humanist	Humanistisch
+	Friendly	Freundlich
+	Neutral	Neutral
+	Office Compatible	Office-kompatibel
+	Times / Arial	Times / Arial
+	Forest	Wald
+	Crisp	Scharf
+	Lift	Erhöht
+	Plain	Schlicht
+	Ocean	Ozean
+	Berry	Beere
+	Basic Shapes	Einfache Formen
+	Rectangles	Rechtecke
+	Block Arrows	Blockpfeile
+	Equation Shapes	Formen für Gleichungen
+	Flowchart	Flussdiagramm
+	Stars and Banners	Sterne und Banner
+	Callouts	Legenden
+	Hyperlink	Hyperlink
+	Followed Hyperlink	Besuchter Hyperlink
+	Text/Background - Dark 1	Text/Hintergrund - Dunkel 1
+	Text/Background - Dark 2	Text/Hintergrund - Dunkel 2
+	Text/Background - Light 1	Text/Hintergrund - Hell 1
+	Text/Background - Light 2	Text/Hintergrund - Hell 2
+	■ Stop	■ Beenden
+	▶ Play From	▶ Ab hier abspielen
+	▶ Play All	▶ Alle abspielen
+	Pictures are already at or below that resolution	Bilder haben diese Auflösung bereits oder eine niedrigere
+	{title} — Edited	{title} — Bearbeitet
+	About {app}	Info zu {app}
+	Page {p} of {n}	Seite {p} von {n}
+	Capture	Aufnahme
+	Link to:	Verknüpfen mit:
+	Existing File or Web Page	Vorhandene Datei oder Webseite
+	Place in This Document	Position in diesem Dokument
+	E-mail Address	E-Mail-Adresse
+	Default tab stops:	Standardtabstopps:
+	Check Spelling	Rechtschreibung prüfen
+	Not in Dictionary:	Nicht im Wörterbuch:
+	Change To:	Ändern in:
+	Suggestions:	Vorschläge:
+	Spell check complete.	Rechtschreibprüfung abgeschlossen.
+	More Colors…	Weitere Farben…

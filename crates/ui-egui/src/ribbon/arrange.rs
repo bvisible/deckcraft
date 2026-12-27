@@ -179,7 +179,8 @@ pub(crate) fn size_group(app: &mut SlideApp, row: &mut RibbonRow<'_>) {
             for (label, param, initial) in [("Height", "h", bx.map(|x| x.h)), ("Width", "w", bx.map(|x| x.w))] {
                 // `param` keeps the field's identity; only the caption follows the language.
                 let label = tl!(label);
-                let mut field = Field::new(label).id_salt(param).show(ui, |ui, _| {
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                let mut field = Field::new(tl!(label)).id_salt(param).show(ui, |ui, _| {
                     NumberField::length(label, Bind::given(initial), lengths)
                         .step_arrows(StepArrows::Trailing)
                         .enabled(bx.is_some())

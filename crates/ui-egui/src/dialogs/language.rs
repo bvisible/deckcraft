@@ -67,7 +67,8 @@ pub(crate) fn open(app: &SlideApp, ctx: &Context, _params: &Value) -> HostedPara
         let rows = rows.clone();
         let params = vec![
             scope,
-            Param::custom("lang", "Language", move |ui, fields, _| {
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            Param::custom("lang", tl!("Language"), move |ui, fields, _| {
                 let heading = Text::new(if fields.text("scope") == Some("all") {
                     tl!("Mark all text in the presentation as:")
                 } else {
@@ -77,14 +78,16 @@ pub(crate) fn open(app: &SlideApp, ctx: &Context, _params: &Value) -> HostedPara
                 let current = fields.text("lang").and_then(|tag| rows.iter().find(|row| row.1.eq_ignore_ascii_case(tag))).map(|row| row.1.clone());
                 let mut selection = current.clone().map_or_else(Selection::default, Selection::single);
                 let source = keyed(&rows, |row| row.1.clone()).with_text(|row| std::borrow::Cow::Borrowed(row.0.as_str()));
-                let out = List::new("Language").select(SelectMode::Single).max_rows(10).selection(Bind::bound(&mut selection)).show_items(
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                let out = List::new(tl!("Language")).select(SelectMode::Single).max_rows(10).selection(Bind::bound(&mut selection)).show_items(
                     ui,
                     &source,
                     &mut |tag, _| {
                         let row = rows.iter().find(|row| &row.1 == tag);
                         let mut item = ListRow::new(row.map_or_else(|| tag.clone(), |row| row.0.clone()));
                         if row.is_some_and(|row| row.2) {
-                            item = item.detail("(dictionary)");
+                            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                            item = item.detail(tl!("(dictionary)"));
                         }
                         item
                     },

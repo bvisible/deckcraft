@@ -218,8 +218,13 @@ pub(crate) fn slide_menu(ui: &mut Ui, app: &mut SlideApp, key: u64, opener: &Res
         app.pane_menu = None;
         return;
     };
-    let layouts: Vec<_> =
-        state.doc.masters.first().map(|master| master.layouts.iter().map(|layout| (layout.name.clone(), layout.id.0)).collect()).unwrap_or_default();
+    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+    let layouts: Vec<_> = state
+        .doc
+        .masters
+        .first()
+        .map(|master| master.layouts.iter().map(|layout| (tl!(&layout.name).to_owned(), layout.id.0)).collect())
+        .unwrap_or_default();
     let words = Env::of(ui).view().words::<ThumbWords>();
     let requested = app.pane_menu.as_ref().is_some_and(|(kind, held)| kind == "thumbs" && usize::try_from(*held).is_ok_and(|held| held == at));
     let mut menu = Menu::context(words.slide_menu.clone(), opener);
@@ -339,7 +344,8 @@ fn master_list(app: &mut SlideApp, ui: &mut Ui, cx: &mut BodyCx<'_>) {
         .selection(Bind::given(selection.clone()))
         .show_items(ui, &source, &mut |&(master, layout), _| {
             let name = if let Some(layout) = layout {
-                doc.masters[master].layouts[layout].name.clone()
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                tl!(&doc.masters[master].layouts[layout].name).to_owned()
             } else {
                 words.master.fill(&[("name", &doc.masters[master].name)])
             };

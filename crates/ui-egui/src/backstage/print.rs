@@ -108,9 +108,10 @@ pub(super) fn print(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &
             Text::new(tl!("Settings")).role(TypeRole::Heading).show(ui);
             FieldGroup::new(tl!("Settings")).show(ui, |ui, _| {
                 let scopes = [
-                    Entry::new(PrintScope::All, "Print All Slides"),
-                    Entry::new(PrintScope::Current, "Print Current Slide"),
-                    Entry::new(PrintScope::Custom, "Custom Range"),
+                    // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                    Entry::new(PrintScope::All, tl!("Print All Slides")),
+                    Entry::new(PrintScope::Current, tl!("Print Current Slide")),
+                    Entry::new(PrintScope::Custom, tl!("Custom Range")),
                 ];
                 Field::new(tl!("Print range")).show(ui, |ui, _| {
                     range_changed |= Select::new(tl!("Print range"), Bind::bound(&mut bs.print_scope), &scopes).show(ui).value().is_some();
@@ -122,15 +123,18 @@ pub(super) fn print(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &
                         range_changed = true;
                     }
                 });
-                let layouts: Vec<_> = LAYOUTS.iter().map(|(id, label)| Entry::new(*id, *label)).collect();
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                let layouts: Vec<_> = LAYOUTS.iter().map(|(id, label)| Entry::new(*id, tl!(label))).collect();
                 Field::new(tl!("Print layout")).show(ui, |ui, _| {
                     Select::new(tl!("Print layout"), Bind::bound(&mut bs.print_layout), &layouts).show(ui);
                 });
-                let paper: Vec<_> = deckcraft_engine::cmd::file::PAPERS.iter().map(|(id, label, _)| Entry::new(*id, *label)).collect();
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                let paper: Vec<_> = deckcraft_engine::cmd::file::PAPERS.iter().map(|(id, label, _)| Entry::new(*id, tl!(label))).collect();
                 Field::new(tl!("Paper size")).show(ui, |ui, _| {
                     Select::new(tl!("Paper size"), Bind::bound(&mut bs.print_paper), &paper).enabled(bs.print_layout != "slides").show(ui);
                 });
-                let orientations = [Entry::new(false, "Portrait Orientation"), Entry::new(true, "Landscape Orientation")];
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                let orientations = [Entry::new(false, tl!("Portrait Orientation")), Entry::new(true, tl!("Landscape Orientation"))];
                 Field::new(tl!("Orientation")).show(ui, |ui, _| {
                     Select::new(tl!("Orientation"), Bind::bound(&mut bs.print_landscape), &orientations)
                         .enabled(bs.print_layout != "slides")
@@ -139,7 +143,8 @@ pub(super) fn print(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &
             });
             range_changed |= Checkbox::new(Bind::bound(&mut bs.print_hidden)).label(tl!("Print Hidden Slides")).show(ui).value().is_some();
             Checkbox::new(Bind::bound(&mut bs.print_frame)).label(tl!("Frame Slides")).show(ui);
-            if Link::new("Edit Header & Footer").show(ui).clicked() {
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            if Link::new(tl!("Edit Header & Footer")).show(ui).clicked() {
                 let _ = app.run("app.dialog", json!({"id": "headerFooter"}));
             }
         });
@@ -288,7 +293,8 @@ fn choose(
         .selection(Bind::given(Selection::single(current)))
         .show_items(ui, &source, &mut |key, _| {
             let (_, label, detail, icon) = rows.iter().find(|row| row.0 == *key).copied().unwrap_or(("", "", "", None));
-            let mut row = ListRow::new(label);
+            // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+            let mut row = ListRow::new(tl!(label));
             if !detail.is_empty() {
                 row = row.lines(detail);
             }
@@ -341,7 +347,8 @@ pub(super) fn export(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: 
                 Text::new(format!("• {}", tl!("The presentation keeps its own file"))).show(ui);
                 Checkbox::new(Bind::bound(&mut bs.pdf_hidden)).label(tl!("Include hidden slides")).show(ui);
                 pdf_resolution_checkbox(ui, &mut bs.smaller_pdf);
-                if Button::new("Create PDF").icon(Icon::File.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                if Button::new(tl!("Create PDF")).icon(Icon::File.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
                     app.export_as("pdf", pdf_resolution(json!({"includeHidden": bs.pdf_hidden}), bs.smaller_pdf));
                 }
             }
@@ -363,7 +370,8 @@ pub(super) fn export(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: 
                     Select::new(tl!("Slides per page"), Bind::bound(&mut bs.handouts_per_page), &entries).show(ui);
                 });
                 pdf_resolution_checkbox(ui, &mut bs.smaller_pdf);
-                if Button::new("Create Handouts").icon(Icon::Notes.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                if Button::new(tl!("Create Handouts")).icon(Icon::Notes.id()).arrangement(Arrangement::Stacked).show(ui).clicked() {
                     app.export_as("pdf", pdf_resolution(json!({"layout": "handouts", "perPage": bs.handouts_per_page}), bs.smaller_pdf));
                 }
             }
@@ -379,7 +387,8 @@ pub(super) fn export(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: 
                         .tooltip(tl!("Leave the slide background out: only what is on the slide is drawn"))
                         .show(ui);
                 }
-                if Button::new("Save As")
+                // //// Neoffice — `tl!`: in the person's language, upstream draws this text in English.
+                if Button::new(tl!("Save As"))
                     .icon(Icon::SaveAs.id())
                     .arrangement(Arrangement::Stacked)
                     .enabled(types.iter().any(|entry| entry.0 == bs.file_type))
