@@ -140,8 +140,8 @@ rfd = "0.17"
 # back Nora's earlier changes; nothing else of craft-libs changed.
 # //// Neoffice — 0.21.0 (27.12.2026): the framework's c7f3ca30 is already in our 9b86b0e, and the Nora crates build with the egui of
 # this merge ([patch.crates-io] below): nothing of craft-libs moved for it.
-craft-nora = { git = "https://github.com/bvisible/craft-libs", rev = "9b86b0e2324e27e2f9c1caadbe18ad0dff793f95" }
-craft-nora-ui = { git = "https://github.com/bvisible/craft-libs", rev = "9b86b0e2324e27e2f9c1caadbe18ad0dff793f95" }
+craft-nora = { git = "https://github.com/bvisible/craft-libs", rev = "dc7f3aea2f80bcc7b099c65d8fb0f204cf0e95c5" }
+craft-nora-ui = { git = "https://github.com/bvisible/craft-libs", rev = "dc7f3aea2f80bcc7b099c65d8fb0f204cf0e95c5" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
