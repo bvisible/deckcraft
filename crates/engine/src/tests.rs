@@ -9770,6 +9770,40 @@ fn a_presentation_open_for_reading_only_is_never_changed() {
     s.execute("slide.new", &json!({})).unwrap();
 }
 
+// //// Neoffice — `Session::view_only`, for what never goes through `Session::execute`: the text editor of the canvas writes
+// with `replace_text_range` (upstream 0.21.0), and a shape dragged with the mouse with `Session::edit`.
+#[test]
+fn a_presentation_open_for_reading_only_takes_no_typing_and_no_drag() {
+    use crate::TextReplaceKind as Kind;
+    let mut s = session();
+    s.execute("shape.insert", &json!({"preset": "rect", "rect": [100, 100, 200, 100]})).unwrap();
+    let id = s.doc().unwrap().selection.shapes[0];
+    s.execute("text.edit", &json!({"id": id})).unwrap();
+    s.execute("text.insert", &json!({"text": "Plan"})).unwrap();
+    let before = s.doc().unwrap().doc.clone();
+    s.view_only = true;
+    for kind in [Kind::Typed, Kind::Pasted, Kind::Deleted, Kind::Composing, Kind::Committed] {
+        let text = if kind == Kind::Deleted { "" } else { "x" };
+        let error = s.replace_text_range(0..1, text, kind).expect_err("typing").to_string();
+        assert!(error.contains(cmd::VIEW_ONLY), "{kind:?}: {error}");
+        assert!(std::sync::Arc::ptr_eq(&s.doc().unwrap().doc, &before), "{kind:?}");
+        assert!(s.doc().unwrap().composition.is_none(), "{kind:?}");
+    }
+    s.execute("text.done", &json!({})).ok();
+    s.select(|_, selection| {
+        selection.text = None;
+        selection.shapes = vec![id];
+    })
+    .unwrap();
+    for (kind, x, y) in
+        [(PointerKind::Down, 110.0, 110.0), (PointerKind::Drag, 160.0, 150.0), (PointerKind::Drag, 260.0, 250.0), (PointerKind::Up, 260.0, 250.0)]
+    {
+        let _ = s.pointer(PointerEvent { kind, x, y, ..Default::default() });
+        assert!(*s.doc().unwrap().doc == *before, "{kind:?} moved the shape");
+    }
+    assert_eq!(s.doc().unwrap().selection.shapes, vec![id], "choosing it stays");
+}
+
 #[test]
 fn active_document_transitions_invalidate_captures_without_edits() {
     let mut s = Session::new();

@@ -868,6 +868,11 @@ impl Session {
         reroute_selection: Option<&Selection>,
         f: impl FnOnce(&mut Presentation, &mut Selection) -> Result<T>,
     ) -> Result<T> {
+        // //// Neoffice — open for reading only (`Session::view_only`): a shape dragged with the mouse writes here, outside any
+        // command. What a command writes is judged by `execute`.
+        if self.view_only && self.depth == 0 {
+            return Err(EngineError::Disabled("edit".into(), cmd::VIEW_ONLY.into()));
+        }
         let st = self.doc_mut()?;
         let mut doc = (*st.doc).clone();
         let mut sel = st.selection.clone();
@@ -1098,6 +1103,11 @@ impl Session {
     /// Atomically replaces character offsets in the current flattened edited body.
     /// Restores text, selection, composition and history on error.
     pub fn replace_text_range(&mut self, range: std::ops::Range<usize>, text: &str, kind: TextReplaceKind) -> Result<TextReplaceResult> {
+        // //// Neoffice — open for reading only (`Session::view_only`): the text editor of the canvas types here, not through a
+        // command, since upstream 0.21.0; without this, a person who may only read a presentation could write in it.
+        if self.view_only {
+            return Err(EngineError::Disabled("text.replaceRange".into(), cmd::VIEW_ONLY.into()));
+        }
         let before = self.doc()?.clone();
         let boundary = self.text_edit_session.clone();
         let journal = self.journal.clone();
