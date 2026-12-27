@@ -10,9 +10,15 @@ At the next upstream merge, `grep -rn "////"` in the source plus this file give 
 picture of what is ours and why.
 
 - **Upstream**: `storytold/deckcraft`, branch `main`.
-- **Base of the divergence**: `99f845c691382f9d6e38d224cd19b617ac49096d`, the tag `v0.20.0`, merged on 2026-12-01
-  (before: `7cc73ab1895ed2e30c8afbcada20c70b9ea0a440`, the tag `v0.18.1`, merged on 2026-11-12; `ee39ff67816d0039143ec7c98ea604cefe0cd2e5`, the tag `v0.14.1`, merged on 2026-11-02; `b47195feec0f0fe4220d8943ad1c8add5dad8072`, the tag `v0.10.0`, merged on 2026-10-24; `fe510bdac68118f2c9a714e69d0ff572e3f9a0c7`,
+- **Base of the divergence**: `fc21937dcc043c6bff4f3e393521539db1ef3edc`, the tag `v0.21.0`, merged on 2026-12-27
+  (before: `99f845c691382f9d6e38d224cd19b617ac49096d`, the tag `v0.20.0`, merged on 2026-12-01; `7cc73ab1895ed2e30c8afbcada20c70b9ea0a440`, the tag `v0.18.1`, merged on 2026-11-12; `ee39ff67816d0039143ec7c98ea604cefe0cd2e5`, the tag `v0.14.1`, merged on 2026-11-02; `b47195feec0f0fe4220d8943ad1c8add5dad8072`, the tag `v0.10.0`, merged on 2026-10-24; `fe510bdac68118f2c9a714e69d0ff572e3f9a0c7`,
   the tag `v0.9.0`, merged on 2026-10-22; and `688c7ef592c901ca4541c25e210c1b302e4dc066`, the tag `v0.6.1`, where `version-15` was cut on 2026-10-13).
+  The v0.21.0 merge (1177 upstream commits, 447 files): upstream rebuilt its interface on the shared framework of craft-libs (dialogs,
+  ribbon, File tab, panes; `widgets.rs` and `dialogs/body.rs` are gone), put its host behind one `Platform` (files, settings, intake,
+  control), and ships the interface's translations as a build input (`craft-i18n.rev`, `CRAFT_I18N_DIR`). 81 files conflicted. What
+  upstream now does itself went away: our `l10n` calls and tables, the folding of narrow ribbons, `Services::host_save`,
+  `DocState::opened_from` and our own flag readers. What is ours was carried to the new interface: see the sections below, whose
+  file names from before this merge are kept only where they say so.
   The v0.20.0 merge (274 upstream commits; the tag is a release commit off upstream's `main`, whose common ancestor with us is now
   `274ec864`: the tag only moves the workspace version from 0.19.0 to 0.20.0, which `Cargo.toml` marks): upstream opens PowerPoint 97-2003
   files (`.ppt`, `.pot`, `.pps`, new crate `crates/ppt`), decodes video in Rust (`craft-video`: H.264, HEVC, VP9, AV1; `crates/hevc` gone),
@@ -154,7 +160,7 @@ their own `//// Neoffice — added file` header.
   black on the light theme (5.4:1; white 3.9:1, and none of the theme's greys reaches 4.5:1 on its orange). It shows
   only when a name is known: not while the name is blank or the engine's placeholder ("Presenter"). No new text.
 
-- **The Nora assistant pane** (new files `crates/ui-egui/src/nora_pane.rs` and `crates/ui-egui/src/neoffice_i18n.rs`, with
+- **The Nora assistant pane** (new files `crates/ui-egui/src/nora_pane.rs` and `crates/ui-egui/src/i18n/neoffice.rs`, with
   their tests, `apps/deckcraft-web/src/web/nora.rs` and `apps/deckcraft-web/src/nora_origin.rs`; marked changes in the workspace `Cargo.toml`,
   `crates/ui-egui/Cargo.toml`, `crates/ui-egui/src/lib.rs`, `services.rs`, `state.rs`, `app.rs` and `app/commands.rs` (the modules, `Services::nora_http` and `nora_inbox`,
   `UiState::nora_pane`, the `ui.nora` command, the pane in the layout, `SlideApp::nora`), `crates/ui-egui/src/dialogs.rs`
@@ -181,7 +187,7 @@ their own `//// Neoffice — added file` header.
     every slide's title and text in order (`Slide 2 (current): …`, a table row by row, the notes), the slide count, the
     current slide, the words, the selection and its formatting, the text cut at 50,000 characters. Execute and Batch:
     the commands by id, except those of files and of the application (`file.`, `app.`), of the interface (`ui.`, every
-    command of `UI_COMMANDS`: views, panes, zoom, ribbon, dark mode), the slide show (`show.fromStart`,
+    command of `app/catalog.rs`'s `UI_COMMANDS`: views, panes, zoom, ribbon, dark mode), the slide show (`show.fromStart`,
     `show.fromCurrent`), the switch to another presentation (`window.`), the person's undo history (`edit.undo`,
     `edit.redo`: a batch that undoes would take back their work, and the pane's Undo theirs as Nora's), their clipboard
     (`edit.copy`, `edit.cut`, `edit.paste` with `edit.pasteText`: every open presentation shares it) and media playback, which decodes a file's audio or video (`media.play`, `media.seek`,
@@ -225,11 +231,11 @@ their own `//// Neoffice — added file` header.
     correction sentences) are in French, German, Italian or Spanish when the
     hosting page names one, or the system or the browser prefers one of them (`DECKCRAFT_LANGUAGE` first, then the page's
     `?lang=` or `?locale=`, then `sys-locale`), English otherwise: the language of the interface (see below). DeckCraft has
-    no catalog, so they live in Neoffice's own table, `neoffice_i18n.rs`; French reuses the wording of WordCraft's Nora
+    no catalog, so they live in Neoffice's own table, `i18n/neoffice.rs`; French reuses the wording of WordCraft's Nora
     pane. The rest of the Preferences dialog stays English. Errors that come from the engine are its own, in English.
     Since v0.8 the Preferences dialog has Cancel, which puts back what it opened with: the Nora switch is in that snapshot
     (`preferences_snapshot`, `restore_preferences`).
-  - **The pane of 2026-11-05** (craft-libs `7bc770d`, `Cargo.toml` and `Cargo.lock`; `nora_pane.rs`, `neoffice_i18n.rs`,
+  - **The pane of 2026-11-05** (craft-libs `7bc770d`, `Cargo.toml` and `Cargo.lock`; `nora_pane.rs`, `i18n/neoffice.rs`,
     `app.rs`, `services.rs`, `apps/deckcraft-web/src/web/nora.rs`): the pane is redone in the Neoffice design system, the
     same in every editor and in NeoMail (paper, ink, Karla and Forum, Lucide icons, Nora's sphere), and draws its own
     head, with a new-conversation button and a close button (`NoraPanel::closable`, `take_close_request`), so the
@@ -241,61 +247,27 @@ their own `//// Neoffice — added file` header.
     = true` becomes `Services::nora_dictation` (`voice_words`, and the interface's language goes to the session with
     `set_language`); natively it is never offered. Her clock runs while the window is hidden (`nora_pane::pump_hidden`,
     called from `SlideApp::logic` when the pane is on, the session busy and the viewport hidden; a frame drawn, or the
-    File tab or a slide show, keeps the pumps it had). The new words are in `neoffice_i18n.rs`, in the four languages
+    File tab or a slide show, keeps the pumps it had). The new words are in `i18n/neoffice.rs`, in the four languages
     (Close and Cancel are the interface's own).
 
-- **The interface in the person's language** (from 2026-10-24; `crates/ui-egui/src/neoffice_i18n.rs`, `l10n`, and its
-  tables, new files under `crates/ui-egui/src/neoffice_i18n/`: `interface_keys.rs` and one table each for French,
-  German, Italian and Spanish, made by Haiku from the English with PowerPoint's own words): DeckCraft has no string
-  catalog, upstream's `main` included (`docs/localization-parity.md`), so its ribbon (tabs, buttons, menus, tooltips),
-  File tab (side menu, pages), status bar and Quick Access Toolbar are drawn through `l10n(english)`, which returns the
-  English itself when the language has no entry. The calls are marked `//// Neoffice — in the person's language
-  (l10n)` where they are made: inside the widgets of `widgets.rs` (`big_button_ex`, `small_button_ex`, `check_item`,
-  `icon_toggle`, `color_split`, `section`, `drop_button`), the side-menu and page helpers of `backstage.rs`, the
-  status bar's helpers, and around the literals of `ribbon.rs`, `backstage.rs`, `status.rs` and `qat.rs` (buttons,
-  labels, tooltips, menus, check boxes, hints), and, from the second pass the same day, of the dialogs (`dialogs.rs`:
-  titles, `field`, `check`, `text_row`, buttons, save prompts), the panes (`panes.rs`, `selpane.rs`, `fillui.rs`), the
-  slide show (`show.rs`), the canvas, thumbnail and sorter menus (`canvas.rs`, `menus.rs`, `thumbs.rs`, `sorter.rs`),
-  the command palette (`menus.rs::palette_items`, which still finds a command by its English name and its id), `opening.rs`, `doc_window.rs`, the toasts and status messages
-  (`lib.rs::fresh_status` when shown, `notify`, through `l10n_owned`; `status` keeps the English that `inspect` reports) and the Print page (its PDF sentence, the range example, the
-  paper names), with the choices of their lists and combo boxes, the items of the menus built from a list (the canvas's Cut, Copy, Paste, the ribbon's drop-downs, the transition sounds, Merge Shapes, the artistic effects) and the colour picker's words. Ids stay English (`app.ui.tab`, QAT entries, `Page::label` as keys).
-  The language: `DECKCRAFT_LANGUAGE`, then the one the hosting page names (`?lang=`, else `?locale=`, which the Drive
-  of the Suite sets to the person's language, read by `apps/deckcraft-web/src/web.rs`), then the system's or the
-  browser's; English otherwise. Tests speak English unless they ask (`speak_in_tests`). Still English: the engine's
-  messages, and words made at run time from data (a theme's or a layout's name).
-  Since the v0.20.0 merge upstream says "Diagram" and "Decorative Text" where it said SmartArt and WordArt: those nine keys were renamed in
-  place (`interface_keys.rs` and the four tables, words made by Haiku), and the new words were added at the end (the Diagram Design tab,
-  Preferences' "Interface size:", the pictures of every slide in Save As, the prompts of empty placeholders). The thumbnail menu's Hide
-  Slide and Show Slide go through `l10n` too.
-  - **The prompts of empty placeholders** ("Click to add title", "Click to add text"…, `PhType::prompt` in `crates/model`) are drawn by the
-    renderer, below the interface: `crates/render/src/lib.rs` has a hook (`set_prompt_words`, `prompt_words`, used by `text_draw.rs`) that
-    `neoffice_i18n::install_prompt_words` fills with `l10n`, called by the browser build only (`apps/deckcraft-web/src/web.rs`). Without it, as in
-    upstream's builds, the desktop app, the CLI and every test, the model's English stays. Drop it when upstream translates its prompts.
-  Drop the tables when upstream ships a catalog; its entries win, ours fill its gaps, as GridCraft's `i18n/neoffice.rs`.
+- **The interface in the person's language** (since the v0.21.0 merge: upstream's own catalogs). The commit is `craft-i18n.rev`; our
+  workflows check it out and require it. Ours on top, all in `crates/ui-egui`:
+  - `crates/ui-egui/i18n/neoffice-fr.tsv`, `crates/ui-egui/i18n/neoffice-de.tsv`, `crates/ui-egui/i18n/neoffice-es.tsv` and `crates/ui-egui/i18n/neoffice-it.tsv` (added files, no comment syntax for
+    them: a row is `context<TAB>English<TAB>translation`): the strings we added (the Nora pane, the hosted editor), the ones craft-i18n has
+    not translated yet, and the whole Italian interface, which upstream does not offer. `src/i18n/neoffice.rs` reads them, `i18n::tr`
+    asks upstream's catalogs first and ours fill the gaps, and `build.rs` offers Italian.
+  - `i18n::set_page_language`: the language the hosting page names (`?lang=`, else `?locale=`) stands for the system's, so the `auto`
+    setting follows it.
+  Remove a row when craft-i18n has it (upstream's wins already); drop the Italian file when upstream offers Italian.
 
-- **More of the interface in the person's language** (2026-12-01, after a tester's tour): the File tab's square buttons and
-  side lists (`square_button`, `place_row` in `backstage/files.rs`: Export's Create PDF Document, Create Handouts, Change
-  File Type, Create PDF; Info's Check for Issues and Revert), the proofing language's name in the status bar and the
-  Language dialog (`display_lang_name` in `canvas/squiggles.rs`: « Anglais (États-Unis) », not upstream's own-language
-  names), the built-in layouts' names (`ribbon/home.rs`, `panels/thumbs.rs`, `canvas/context_menu.rs`), the missing-fonts
-  notice in whole sentences (`toast.rs`) and a save the hosting page refused (`could_not_save` in
-  `apps/deckcraft-web/src/host.rs`: « Impossible d'enregistrer … », as NeoDoc, NeoGrille and NeoPDF say it). 47 keys
-  added at the end of `interface_keys.rs` and the four tables (Haiku); a test in `neoffice_i18n.rs`.
+- **The ribbon folds instead of scrolling** (`ribbon.rs`, `RibbonFit::Reduce` where upstream has `Scroll`): beside the Nora pane the ribbon
+  is narrow, and a group scrolled out of sight is not found. `ribbon/picture_styles_tests.rs` is adapted.
 
-- **A ribbon too narrow for a tab folds its small buttons to icons** (from 2026-10-24; `widgets.rs`, `set_folded`,
-  `small_button_drawn`, `small_button_tip`, and `ribbon.rs::show`): upstream's v0.14.1 reaches a group at the right of a too-wide tab
-  by scrolling the ribbon (edge chevrons), which is needed sooner with the longer words of French or German. `ribbon::show` measures each
-  tab unfolded (per tab and language; the width it needs is the one it has when it overflows on two frames in a row, because upstream's
-  galleries take a frame to give way to the groups after them) and, while that width does not fit, draws its small buttons with their icon only,
-  as PowerPoint does on a narrow window; the label stays the button's accessible name and becomes its tooltip, unless
-  the caller gives its own (`small_button_tip`). Only the ribbon's layer folds; the menus its buttons open keep their
-  words. A tab still too wide folded is reached by upstream's scrolling and chevrons (our own sideways scroll was dropped at the v0.14.1 merge). Drop it when upstream collapses its groups.
-
-- **The browser build reads its address's flags by name** (`apps/deckcraft-web/src/web.rs`, `has_param`, with
-  `URLSearchParams` as `host.rs` reads its own): upstream looked for `webgl`, `blank` and `show` anywhere in the address's
-  text, so a host name (`?nora=https://showroom…`) or a name the page passes (`?author=`) started the slide show over the
-  editor. Upstream reads them by name since v0.16 (`query_has`, `query_param`); ours stays in `web.rs` (`has_param`, `param`, which also trims
-  and drops an empty value) and upstream's two helpers are not carried. Drop ours, and take theirs, when it is convenient.
+- **A page's file and its saves** (since the v0.21.0 merge: `crates/ui-egui/src/hosted.rs` and its tests, added files): `open` (what
+  the page sent, with its id and whether it is for reading only) and `HostSaves` (the page's answers to the saves). The web shell's
+  `Files` (`HostedFiles` in `apps/deckcraft-web/src/host.rs`) hands each file to the page and finishes the save when the page answers, so
+  a presentation reads as unsaved until then. Where the sections above name `Services::host_save` or `DocState::opened_from`, this
+  replaced them. `open_from_host` keeps upstream's signature and `opened_from_host` says why a file did not open.
 
 - **The interface's Latin font comes before its Japanese one** (`crates/ui-egui/src/theme.rs`, `font_definitions`, which
   `install_fonts` uses since v0.8, with a test): Inter when craft-fonts has it, else egui's Ubuntu Light, then BIZ

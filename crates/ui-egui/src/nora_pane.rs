@@ -42,6 +42,8 @@ mod guard;
 
 use std::sync::Arc;
 
+use craft::platform::clock::monotonic_ms;
+use craft::ui::runtime::windows::WindowHost;
 use craft_nora::{
     AppKind, CommandCall, CommandPolicy, DocActionKind, DocumentCall, DocumentInfo, HttpRequest, HttpResponse, Input, NoraError, NoraSession, Output,
     PageContext, Selection, SessionConfig,
@@ -55,7 +57,7 @@ use egui::Ui;
 use serde_json::{Value, json};
 
 use crate::SlideApp;
-use crate::neoffice_i18n::{Lang, fmt, l10n_in, tr}; // //// Neoffice — the interface in the person's language (l10n), see `neoffice_i18n`.
+use crate::i18n::{fmt_plain as fmt, t};
 
 /// The most characters of the selection told to Nora with a message; she reads the presentation herself when she needs
 /// more.
@@ -111,10 +113,10 @@ const MAX_NAMED_FILES: usize = 32;
 
 /// What Nora may play in a presentation: the editing commands. Not those that open, save or close a presentation or
 /// the application (the default policy), and not those that belong to the person: the interface, Neoffice's (`ui.`,
-/// this pane) and DeckCraft's views, panes, zoom, ribbon and dark mode ([`crate::UI_COMMANDS`]), and the others in
+/// this pane) and DeckCraft's views, panes, zoom, ribbon and dark mode ([`crate::app::catalog::UI_COMMANDS`]), and the others in
 /// [`THE_PERSON_S`] (the slide show, their undo history, their clipboard, media playback).
 fn policy() -> CommandPolicy {
-    let theirs = crate::UI_COMMANDS.iter().map(|c| c.0).chain(THE_PERSON_S.iter().copied());
+    let theirs = crate::app::catalog::UI_COMMANDS.iter().map(|c| c.id).chain(THE_PERSON_S.iter().copied());
     theirs.fold(CommandPolicy::default().deny_prefix("ui."), |policy, id| policy.deny_prefix(id))
 }
 
@@ -126,8 +128,10 @@ pub struct NoraState {
     changes: Vec<Change>,
     /// Nora's actions that wait for the pointer to let go of the presentation, or for the slides (see [`holds`]).
     waiting: Vec<Waiting>,
-    /// The language of the pane's words: the person's (see [`Lang::system`]).
-    pub lang: Lang,
+    /// The person is dragging something somewhere in the window ([`pointer_busy`]), as of the last pass.
+    dragging: bool,
+    /// Nora's saves the hosting page has not answered yet ([`settled`]).
+    saving: Vec<Saving>,
     /// The file each presentation is, by its uid, as the page that hosts the editor named it ([`name_file`]).
     files: Vec<(u64, String)>,
 }
@@ -141,8 +145,17 @@ struct Waiting {
 
 impl Waiting {
     fn new(app: &SlideApp, call: DocumentCall) -> Self {
-        Waiting { call, since_ms: crate::now_ms(), uid: app.session.active().map(|d| d.uid) }
+        Waiting { call, since_ms: monotonic_ms(), uid: app.session.active().map(|d| d.uid) }
     }
+}
+
+/// A Save of Nora's that finishes when the hosting page (or the browser's picker) answers.
+struct Saving {
+    id: u64,
+    uid: u64,
+    /// The presentation as it was handed over: saved once the engine holds it as the saved one.
+    handed: Arc<Presentation>,
+    since_ms: f64,
 }
 
 /// How long an action may wait for the person to come back to the slides before it is not played: craft-nora's own
@@ -174,7 +187,8 @@ impl Default for NoraState {
             panel,
             changes: Vec::new(),
             waiting: Vec::new(),
-            lang: Lang::system(),
+            dragging: false,
+            saving: Vec::new(),
             files: Vec::new(),
         }
     }
@@ -209,32 +223,31 @@ pub fn open_as_remembered(app: &mut SlideApp) -> Result<Value, String> {
 }
 
 /// Nora's button in the title bar, whatever tab of the ribbon is in view, where the page offers Nora (craft-nora-ui
-/// `launcher`, NeoMail's « Ask Nora »): at the right, between the title, which ends at `after`, and the icons, which
-/// begin at `before`, with its words where they fit there and her sphere alone where they don't. A click opens or closes
-/// the pane on the same conversation, and the person's choice is remembered in the browser. Lit while the pane is open.
-pub fn top_button(app: &mut SlideApp, ui: &mut Ui, after: f32, before: f32) {
+/// `launcher`, NeoMail's « Ask Nora »): the first of the bar's controls at the right, with its words where the window has the
+/// room and her sphere alone where it has not. A click opens or closes the pane on the same conversation, and the person's
+/// choice is remembered in the browser. Lit while the pane is open. Returns whether it was clicked: [`toggle`] does the rest.
+pub fn top_button(app: &SlideApp, ui: &mut Ui) -> bool {
     if app.services.nora_http.is_none() {
-        return;
+        return false;
     }
-    let lang = app.nora.lang;
-    let words = LauncherWords { label: tr(lang, "Ask Nora").to_string(), tip: tr(lang, "Nora, the Neoffice assistant").to_string() };
+    let words = LauncherWords { label: t("Ask Nora").to_string(), tip: t("Nora, the Neoffice assistant").to_string() };
     let open = app.ui.nora_pane;
-    let bar = ui.max_rect();
-    let end = before - 6.0;
-    // Her sphere has its place even where the title comes close to the icons (a narrow window).
-    let start = (after + 12.0).min(end - craft_nora_ui::launcher::PILL_HEIGHT);
-    let compact = end - start < craft_nora_ui::launcher::full_width(ui, &words);
-    let mut slot = ui.new_child(
-        egui::UiBuilder::new()
-            .max_rect(egui::Rect::from_min_max(egui::pos2(start, bar.min.y), egui::pos2(end, bar.max.y)))
-            .layout(egui::Layout::right_to_left(egui::Align::Center)),
-    );
-    let response = craft_nora_ui::launcher::button_sized(&mut slot, &words, open, compact);
+    let compact = ui.ctx().content_rect().width() < COMPACT_BELOW;
+    let response = craft_nora_ui::launcher::button_sized(ui, &words, open, compact);
     response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, open, &words.label));
-    if response.clicked() && app.run("ui.nora", json!({"on": !open})).is_ok() {
+    response.clicked()
+}
+
+/// Opens or closes the pane, the person's choice remembered for their next visit.
+pub fn toggle(app: &mut SlideApp) {
+    let open = app.ui.nora_pane;
+    if app.run("ui.nora", json!({"on": !open})).is_ok() {
         PaneMemory::new(MEMORY).remember(!open);
     }
 }
+
+/// The window width below which Nora's button is her sphere alone: the title bar's other controls need the rest.
+const COMPACT_BELOW: f32 = 900.0;
 
 /// The pane at the right of the window. The panel draws its own canvas and head (her sphere and her name, a new
 /// conversation, a close button; the Neoffice design system's, `craft_nora_ui`), so the frame has no fill and no margin: the
@@ -266,7 +279,7 @@ fn let_go(app: &mut SlideApp) {
 /// screen again ([`holds`]).
 pub fn keep_up(app: &mut SlideApp, ctx: &egui::Context) {
     let mut outputs = drive(ctx, &mut app.nora.session);
-    outputs.extend(incoming(app));
+    outputs.extend(incoming(app, ctx));
     perform(app, outputs, ctx);
 }
 
@@ -283,7 +296,7 @@ pub fn pump_hidden(app: &mut SlideApp, ctx: &egui::Context) {
     if !app.ui.nora_pane {
         let_go(app);
     }
-    if !app.ui.nora_pane || app.services.nora_http.is_none() || !app.nora.session.is_busy() || crate::show::viewport_visible(ctx) {
+    if !app.ui.nora_pane || app.services.nora_http.is_none() || !app.nora.session.is_busy() || WindowHost::of(ctx).visible() {
         return;
     }
     keep_up(app, ctx);
@@ -295,22 +308,21 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
     // before it reads an answer that waited in the page, whose action it then refuses rather than plays late, and offers
     // to resume the request (craft-libs ed1cb40, 1f01bcc).
     let mut outputs = drive(ui.ctx(), &mut app.nora.session);
-    outputs.extend(incoming(app));
-    let lang = app.nora.lang;
-    app.nora.panel.labels = labels(lang);
+    outputs.extend(incoming(app, ui.ctx()));
+    app.nora.panel.labels = labels();
     let filed = app.session.active().is_some_and(|d| named_file(app, d.uid).is_some());
-    app.nora.panel.pane_words = pane_words(lang, filed);
-    app.nora.panel.activity_words = activity_words(lang);
-    app.nora.panel.voice_words = voice_words(lang);
-    app.nora.panel.resume_words = resume_words(lang);
-    app.nora.panel.correction_words = correction_words(lang);
+    app.nora.panel.pane_words = pane_words(filed);
+    app.nora.panel.activity_words = activity_words();
+    app.nora.panel.voice_words = voice_words();
+    app.nora.panel.resume_words = resume_words();
+    app.nora.panel.correction_words = correction_words();
     // The panel takes its words for a failure of the connection once, when it is made: given again each frame, as the
     // labels, so that they follow the pane's language.
-    app.nora.panel = std::mem::take(&mut app.nora.panel).with_error_words(error_worder(lang));
+    app.nora.panel = std::mem::take(&mut app.nora.panel).with_error_words(error_words);
     // The microphone only where the host carries the recording to the server, and in the interface's language.
     app.nora.panel.dictation = app.services.nora_dictation;
-    app.nora.session.set_language(lang.code());
-    app.nora.panel.offline = app.services.nora_http.is_none().then(|| tr(lang, "Nora isn't available in this version yet").to_string());
+    app.nora.session.set_language(crate::i18n::current().code());
+    app.nora.panel.offline = app.services.nora_http.is_none().then(|| t("Nora isn't available in this version yet").to_string());
     app.nora.panel.open_links = app.services.nora_open.is_some();
     for action in app.nora.panel.show(ui, &app.nora.session) {
         match &action {
@@ -336,9 +348,11 @@ pub fn show(app: &mut SlideApp, ui: &mut Ui) {
 
 /// What the conversation has for this frame: what the host's answers ask for, and the actions that waited for the
 /// pointer.
-fn incoming(app: &mut SlideApp) -> Vec<Output> {
+fn incoming(app: &mut SlideApp, ctx: &egui::Context) -> Vec<Output> {
+    app.nora.dragging = ctx.input(|input| input.pointer.primary_down() && input.pointer.is_decidedly_dragging());
+    let mut outputs = settled(app);
     // The older ones first: actions play in the order Nora asked for them.
-    let mut outputs = released(app);
+    outputs.extend(released(app));
     outputs.extend(deliver_answers(app));
     outputs
 }
@@ -351,18 +365,14 @@ fn deliver_answers(app: &mut SlideApp) -> Vec<Output> {
 }
 
 /// Whether the pointer is in the middle of changing the presentation: a drag on the slide (moving or resizing
-/// shapes, or a tool's: drawing a shape, a text box, ink or a freeform, selecting text, a guide), of a slide in the
-/// thumbnails or the slide sorter, of a whole section in the sorter, or of an object's row in the Selection pane.
+/// shapes, or a tool's: drawing a shape, a text box, ink or a freeform, selecting text), or any other drag in the
+/// window: a guide, a slide in the thumbnails or the slide sorter, a whole section, an object's row in the Selection pane, whose
+/// lists keep their drags to themselves.
 /// Nora's actions wait for it, as craft-nora's host contract has them wait for the person's gesture: played now, they
 /// would become part of that gesture and its one undo step, change the text or the shapes it points at, or move the
 /// slides, the object or the guide it drags by their index.
 fn pointer_busy(app: &SlideApp) -> bool {
-    app.thumb_drag.is_some()
-        || app.sorter.drag.is_some()
-        || app.selpane.drag.is_some()
-        || app.session.tool.dragging()
-        || app.session.tool.guide_drag.is_some()
-        || app.session.active().is_some_and(|d| d.interaction.is_some())
+    app.nora.dragging || app.session.tool.dragging() || app.session.active().is_some_and(|d| d.interaction.is_some())
 }
 
 /// Whether one of Nora's actions waits: for the pointer ([`pointer_busy`]), or, when it would change the presentation or
@@ -381,7 +391,7 @@ fn released(app: &mut SlideApp) -> Vec<Output> {
     if app.nora.waiting.iter().any(|w| holds(app, &w.call.kind)) {
         return Vec::new();
     }
-    let now = crate::now_ms();
+    let now = monotonic_ms();
     let active = app.session.active().map(|d| d.uid);
     let mut outputs = Vec::new();
     for w in std::mem::take(&mut app.nora.waiting) {
@@ -396,6 +406,31 @@ fn released(app: &mut SlideApp) -> Vec<Output> {
             Some(why) => outputs.extend(app.nora.session.handle(Input::DocumentResult { id: w.call.id, result: Err(why.into()) })),
             None => outputs.push(Output::Document(w.call)),
         }
+    }
+    outputs
+}
+
+/// The answers to Nora's saves that waited for the hosting page: saved once the engine holds the presentation she had saved as
+/// the saved one, refused once nothing waits any more (the status bar has the reason), given up after [`MAX_WAIT_MS`].
+fn settled(app: &mut SlideApp) -> Vec<Output> {
+    let now = monotonic_ms();
+    let mut outputs = Vec::new();
+    for saving in std::mem::take(&mut app.nora.saving) {
+        let d = app.session.documents().iter().find(|d| d.uid == saving.uid);
+        let name = d.map(name_of).unwrap_or_default();
+        let result = if d.is_some_and(|d| Arc::ptr_eq(&d.saved_doc, &saving.handed)) {
+            Ok(json!({"saved": true, "name": name}))
+        } else if app.document_save_pending(saving.uid) {
+            if now - saving.since_ms <= MAX_WAIT_MS {
+                app.nora.saving.push(saving);
+                continue;
+            }
+            Err(format!("{name} was handed over to be saved, but nothing says yet that it was stored"))
+        } else {
+            let why = app.status.as_ref().map(|(message, _)| format!(": {message}")).unwrap_or_default();
+            Err(format!("{name} was not saved{why}"))
+        };
+        outputs.extend(app.nora.session.handle(Input::DocumentResult { id: saving.id, result }));
     }
     outputs
 }
@@ -418,6 +453,15 @@ fn perform(app: &mut SlideApp, outputs: Vec<Output>, ctx: &egui::Context) {
                     let waiting = Waiting::new(app, call);
                     app.nora.waiting.push(waiting);
                 }
+                // A save the page (or a picker) answers later: so does Nora's ([`settled`]).
+                Output::Document(call) if matches!(call.kind, DocActionKind::Save) => match save(app) {
+                    Ok(Saved::Now(value)) => next.extend(app.nora.session.handle(Input::DocumentResult { id: call.id, result: Ok(value) })),
+                    Ok(Saved::Later { uid, handed }) => {
+                        app.nora.saving.push(Saving { id: call.id, uid, handed, since_ms: monotonic_ms() });
+                        ctx.request_repaint();
+                    }
+                    Err(error) => next.extend(app.nora.session.handle(Input::DocumentResult { id: call.id, result: Err(error) })),
+                },
                 Output::Document(call) => {
                     let result = run_document(app, &call.kind);
                     next.extend(app.nora.session.handle(Input::DocumentResult { id: call.id, result }));
@@ -540,7 +584,10 @@ fn apply(app: &mut SlideApp, kind: &DocActionKind, steps: &mut usize) -> Result<
         DocActionKind::SelectText { text, occurrence } => select_text(app, text, *occurrence),
         DocActionKind::TypeText { text, paragraphs } => type_text(app, text, *paragraphs, steps),
         DocActionKind::RenderPage { page, scale } => render_slide(app, *page, *scale),
-        DocActionKind::Save => save(app),
+        DocActionKind::Save => save(app).map(|saved| match saved {
+            Saved::Now(value) => value,
+            Saved::Later { .. } => json!({"saved": false, "pending": true}),
+        }),
         DocActionKind::Undo => undo(app),
         DocActionKind::Print => print(app),
         DocActionKind::ExportPdf => export_pdf(app),
@@ -553,7 +600,7 @@ fn apply(app: &mut SlideApp, kind: &DocActionKind, steps: &mut usize) -> Result<
 /// reaches a printer before the person confirms there.
 fn print(app: &mut SlideApp) -> Result<Value, String> {
     if app.services.print.is_none() {
-        if app.services.pick_save.is_some() {
+        if !app.host.files().browser_saves() {
             return if app.print_pdf(json!({})) { Ok(json!({"dialog": true, "viewer": true})) } else { Err(NO_PRINT_DIALOG.into()) };
         }
         return Err(NO_PRINT_DIALOG.into());
@@ -729,10 +776,10 @@ fn texts_of(shape: &Shape, out: &mut Vec<String>, depth: usize) {
 }
 
 /// The presentation's name as the person knows it: its file's (the one it was saved to, or the one the hosting page
-/// opened it from), else its title.
+/// sent it under), else its title.
 fn name_of(d: &DocState) -> String {
     let file = |name: &str| std::path::Path::new(name).file_name().map(|n| n.to_string_lossy().to_string());
-    d.path.as_deref().and_then(file).or_else(|| d.opened_from.as_deref().and_then(file)).unwrap_or_else(|| d.title())
+    d.path.as_deref().and_then(file).unwrap_or_else(|| d.title())
 }
 
 /// The selected text: the range being edited, else the text of the selected shapes, which typing and formatting act on.
@@ -1051,22 +1098,30 @@ fn render_slide(app: &mut SlideApp, page: u32, scale: f64) -> Result<Value, Stri
     Ok(picture)
 }
 
+/// How a Save of Nora's went: done, or waiting for the hosting page's answer (or a picker's).
+enum Saved {
+    Now(Value),
+    Later { uid: u64, handed: Arc<Presentation> },
+}
+
 /// Saves the presentation with the app's own Save (`file.save`): to its file, or, for one without a file of its own,
 /// through the app's Save As (the hosting page, a dialog, or a download in a browser without a host). The user said
 /// yes first.
-fn save(app: &mut SlideApp) -> Result<Value, String> {
+fn save(app: &mut SlideApp) -> Result<Saved, String> {
     let d = app.session.active().ok_or(NO_PRESENTATION)?;
-    let services = &app.services;
-    let downloads = d.path.is_none() && services.pick_save.is_none() && services.host_save.is_none() && services.download.is_some();
+    let (uid, handed, name) = (d.uid, Arc::clone(&d.doc), name_of(d));
     let said = app.status.clone();
-    app.run("file.save", json!({}))?;
+    app.run("file.save", json!({})).map_err(|why| format!("{name} was not saved: {why}"))?;
     let d = app.session.active().ok_or(NO_PRESENTATION)?;
     let name = name_of(d);
     if !d.is_dirty() {
-        return Ok(json!({"saved": true, "name": name}));
+        return Ok(Saved::Now(json!({"saved": true, "name": name})));
     }
-    if downloads {
-        return Ok(json!({"saved": false, "downloaded": true, "name": name}));
+    if app.document_save_pending(uid) {
+        return Ok(Saved::Later { uid, handed });
+    }
+    if app.host.files().browser_saves() && !app.host.files().saves_to_page() {
+        return Ok(Saved::Now(json!({"saved": false, "downloaded": true, "name": name})));
     }
     let why = app.status.as_ref().filter(|now| said.as_ref() != Some(*now)).map(|(message, _)| format!(": {message}")).unwrap_or_default();
     Err(format!("{name} was not saved{why}"))
@@ -1075,16 +1130,15 @@ fn save(app: &mut SlideApp) -> Result<Value, String> {
 /// Takes back the last change Nora made, whole. Not when the presentation changed since: as many undo steps would then
 /// take back the user's own work.
 fn undo(app: &mut SlideApp) -> Result<Value, String> {
-    let lang = app.nora.lang;
     let Some(change) = app.nora.changes.pop() else {
-        return Err(tr(lang, "Nora has nothing left to undo.").to_string());
+        return Err(t("Nora has nothing left to undo.").to_string());
     };
     if change.steps == 0 {
         return Ok(json!({"undone": 0}));
     }
     let d = app.session.active().ok_or(NO_PRESENTATION)?;
     if d.uid != change.uid || !Arc::ptr_eq(&d.doc, &change.after) {
-        return Err(tr(lang, "You changed the presentation after Nora did: use the editor's Undo instead.").to_string());
+        return Err(t("You changed the presentation after Nora did: use the editor's Undo instead.").to_string());
     }
     for _ in 0..change.steps {
         app.run("edit.undo", json!({}))?;
@@ -1114,142 +1168,115 @@ fn context_of(app: &SlideApp) -> PageContext {
 
 /// The words of the pane in the person's language. The panel draws its own head (her sphere and her name), so the title is
 /// her name: a name, the same in every language.
-fn labels(lang: Lang) -> NoraLabels {
+fn labels() -> NoraLabels {
     NoraLabels {
         title: "Nora".to_string(),
-        new_conversation: tr(lang, "New conversation").to_string(),
-        undo: tr(lang, "Undo").to_string(),
-        undo_hint: tr(lang, "Undo the last change Nora made to the presentation").to_string(),
-        placeholder: tr(lang, "Ask Nora…").to_string(),
-        send: tr(lang, "Send").to_string(),
-        stop: tr(lang, "Stop").to_string(),
-        working: tr(lang, "Nora is working…").to_string(),
-        stopped: tr(lang, "Stopped.").to_string(),
-        empty: tr(lang, "Ask Nora to write, rewrite, translate or format your presentation.").to_string(),
-        confirm_heading: tr(lang, "Nora wants to:").to_string(),
-        allow: tr(lang, "Allow").to_string(),
-        refuse: tr(lang, "Refuse").to_string(),
-        open: tr(lang, "Open").to_string(),
-        describe: describer(lang),
+        new_conversation: t("New conversation").to_string(),
+        undo: t("Undo").to_string(),
+        undo_hint: t("Undo the last change Nora made to the presentation").to_string(),
+        placeholder: t("Ask Nora…").to_string(),
+        send: t("Send").to_string(),
+        stop: t("Stop").to_string(),
+        working: t("Nora is working…").to_string(),
+        stopped: t("Stopped.").to_string(),
+        empty: t("Ask Nora to write, rewrite, translate or format your presentation.").to_string(),
+        confirm_heading: t("Nora wants to:").to_string(),
+        allow: t("Allow").to_string(),
+        refuse: t("Refuse").to_string(),
+        open: t("Open").to_string(),
+        describe,
     }
 }
 
 /// The close button, the greeting and the ready requests of an empty page, in the person's language.
 /// The last request, to file the open file with a customer or a project, is offered only when the page named that file
 /// (`filed`): Nora files what is in the Drive, and without its name the request can only fail.
-fn pane_words(lang: Lang, filed: bool) -> PaneWords {
+fn pane_words(filed: bool) -> PaneWords {
     let mut suggestions = vec![
-        tr(lang, "Summarise this presentation").to_string(),
-        tr(lang, "Suggest a title for each slide").to_string(),
-        tr(lang, "Improve the wording of the slides").to_string(),
+        t("Summarise this presentation").to_string(),
+        t("Suggest a title for each slide").to_string(),
+        t("Improve the wording of the slides").to_string(),
     ];
     if filed {
-        suggestions.push(tr(lang, "File it with a customer or a project").to_string());
+        suggestions.push(t("File it with a customer or a project").to_string());
     }
     PaneWords {
         // Close and Cancel are words of the interface, translated there.
-        close: l10n_in(lang, "Close").to_string(),
-        undo_change: tr(lang, "Undo this change").to_string(),
-        greeting: tr(lang, "How can I help?").to_string(),
+        close: t("Close").to_string(),
+        undo_change: t("Undo this change").to_string(),
+        greeting: t("How can I help?").to_string(),
         suggestions,
     }
 }
 
 /// What the line under the conversation says of what Nora is doing, in the person's language.
-fn activity_words(lang: Lang) -> ActivityWords {
+fn activity_words() -> ActivityWords {
     ActivityWords {
-        thinking: tr(lang, "Nora is thinking…").to_string(),
-        reading: tr(lang, "Nora is reading the presentation…").to_string(),
-        writing: tr(lang, "Nora is editing the presentation…").to_string(),
-        handing: tr(lang, "Nora is finishing up…").to_string(),
+        thinking: t("Nora is thinking…").to_string(),
+        reading: t("Nora is reading the presentation…").to_string(),
+        writing: t("Nora is editing the presentation…").to_string(),
+        handing: t("Nora is finishing up…").to_string(),
         // The symbol of the second, the same in each of the pane's languages.
         seconds: "s".to_string(),
     }
 }
 
 /// The microphone's words, in the person's language.
-fn voice_words(lang: Lang) -> VoiceWords {
+fn voice_words() -> VoiceWords {
     VoiceWords {
-        dictate: tr(lang, "Dictate").to_string(),
-        stop: tr(lang, "Stop and keep what you said").to_string(),
-        cancel: l10n_in(lang, "Cancel").to_string(),
-        transcribing: tr(lang, "Writing down what you said…").to_string(),
-        nothing_heard: tr(lang, "I did not hear anything. Try again, a little closer to the microphone.").to_string(),
-        denied: tr(lang, "The microphone is blocked. Allow it for this page, then try again.").to_string(),
-        no_microphone: tr(lang, "No microphone found on this computer.").to_string(),
-        failed: tr(lang, "The dictation did not work. Try again, or type your request.").to_string(),
+        dictate: t("Dictate").to_string(),
+        stop: t("Stop and keep what you said").to_string(),
+        cancel: t("Cancel").to_string(),
+        transcribing: t("Writing down what you said…").to_string(),
+        nothing_heard: t("I did not hear anything. Try again, a little closer to the microphone.").to_string(),
+        denied: t("The microphone is blocked. Allow it for this page, then try again.").to_string(),
+        no_microphone: t("No microphone found on this computer.").to_string(),
+        failed: t("The dictation did not work. Try again, or type your request.").to_string(),
     }
 }
 
 /// What the pane says under a request lost to a tab in the background, and its button, in the pane's language.
-fn resume_words(lang: Lang) -> ResumeWords {
-    ResumeWords {
-        said: tr(lang, "This tab was in the background: Nora could not act in the presentation.").to_string(),
-        resume: tr(lang, "Resume").to_string(),
-    }
+fn resume_words() -> ResumeWords {
+    ResumeWords { said: t("This tab was in the background: Nora could not act in the presentation.").to_string(), resume: t("Resume").to_string() }
 }
 
 /// What the pane says of a reply of Nora's whose turn could not act in the presentation in time, in the pane's language:
 /// in place of a reply when nothing was done (it may say it was), under it when part was (craft-libs 620d408).
-fn correction_words(lang: Lang) -> CorrectionWords {
+fn correction_words() -> CorrectionWords {
     CorrectionWords {
-        nothing_done: tr(lang, "Nothing was done in the presentation: Nora could not act in it in time. Ask again if you still need it.").to_string(),
-        partly_done: tr(lang, "Not all of this was done: part of it could not run in the presentation in time.").to_string(),
-    }
-}
-
-/// The panel takes a plain function to describe an action, so there is one per language.
-fn describer(lang: Lang) -> fn(&DocActionKind) -> String {
-    match lang {
-        Lang::En => |kind: &DocActionKind| describe(Lang::En, kind),
-        Lang::Fr => |kind: &DocActionKind| describe(Lang::Fr, kind),
-        Lang::De => |kind: &DocActionKind| describe(Lang::De, kind),
-        Lang::It => |kind: &DocActionKind| describe(Lang::It, kind),
-        Lang::Es => |kind: &DocActionKind| describe(Lang::Es, kind),
-    }
-}
-
-/// The panel takes a plain function for its words on a failure of the connection, so there is one per language.
-fn error_worder(lang: Lang) -> fn(&NoraError) -> String {
-    match lang {
-        Lang::En => |failure: &NoraError| error_words(Lang::En, failure),
-        Lang::Fr => |failure: &NoraError| error_words(Lang::Fr, failure),
-        Lang::De => |failure: &NoraError| error_words(Lang::De, failure),
-        Lang::It => |failure: &NoraError| error_words(Lang::It, failure),
-        Lang::Es => |failure: &NoraError| error_words(Lang::Es, failure),
+        nothing_done: t("Nothing was done in the presentation: Nora could not act in it in time. Ask again if you still need it.").to_string(),
+        partly_done: t("Not all of this was done: part of it could not run in the presentation in time.").to_string(),
     }
 }
 
 /// A failure of the connection to Nora in the person's language (the panel shows the editor's own sentences, an action
 /// it refused, as they come). The server's own words, when it gave some, are shown as they are: the server writes them
 /// for the person.
-fn error_words(lang: Lang, failure: &NoraError) -> String {
+fn error_words(failure: &NoraError) -> String {
     match failure {
-        NoraError::Timeout => tr(lang, "Nora did not answer in time.").to_string(),
-        NoraError::Unreachable(_) => tr(lang, "Nora could not be reached. Check the connection and try again.").to_string(),
-        NoraError::Http(401 | 403) => tr(lang, "Your session has expired. Sign in again.").to_string(),
-        NoraError::Http(status) => {
-            fmt(tr(lang, "The server could not answer (error {status}). Try again in a moment."), &[("status", &status.to_string())])
-        }
+        NoraError::Timeout => t("Nora did not answer in time.").to_string(),
+        NoraError::Unreachable(_) => t("Nora could not be reached. Check the connection and try again.").to_string(),
+        NoraError::Http(401 | 403) => t("Your session has expired. Sign in again.").to_string(),
+        NoraError::Http(status) => fmt(t("The server could not answer (error {status}). Try again in a moment."), &[("status", &status.to_string())]),
         NoraError::Server { message, .. } => message.clone(),
-        NoraError::Malformed(_) => tr(lang, "Nora's answer could not be read.").to_string(),
+        NoraError::Malformed(_) => t("Nora's answer could not be read.").to_string(),
     }
 }
 
 /// One sentence for an action waiting for the user's yes, in the person's language.
-fn describe(lang: Lang, kind: &DocActionKind) -> String {
+fn describe(kind: &DocActionKind) -> String {
     match kind {
-        DocActionKind::Observe => tr(lang, "Read the presentation").to_string(),
-        DocActionKind::Execute { command, .. } => fmt(tr(lang, "Run {command}"), &[("command", command)]),
+        DocActionKind::Observe => t("Read the presentation").to_string(),
+        DocActionKind::Execute { command, .. } => fmt(t("Run {command}"), &[("command", command)]),
         DocActionKind::Batch { commands } => match commands.as_slice() {
-            [only] => fmt(tr(lang, "Run {command}"), &[("command", &only.command)]),
-            _ => fmt(tr(lang, "Run {count} commands"), &[("count", &commands.len().to_string())]),
+            [only] => fmt(t("Run {command}"), &[("command", &only.command)]),
+            _ => fmt(t("Run {count} commands"), &[("count", &commands.len().to_string())]),
         },
-        DocActionKind::SelectText { text, .. } => fmt(tr(lang, "Select \"{text}\""), &[("text", &shorten(text))]),
-        DocActionKind::TypeText { text, .. } => fmt(tr(lang, "Type \"{text}\""), &[("text", &shorten(text))]),
-        DocActionKind::RenderPage { page, .. } => fmt(tr(lang, "Look at slide {slide}"), &[("slide", &page.to_string())]),
-        DocActionKind::Save => tr(lang, "Save the presentation").to_string(),
-        DocActionKind::Undo => tr(lang, "Undo the last change").to_string(),
+        DocActionKind::SelectText { text, .. } => fmt(t("Select \"{text}\""), &[("text", &shorten(text))]),
+        DocActionKind::TypeText { text, .. } => fmt(t("Type \"{text}\""), &[("text", &shorten(text))]),
+        DocActionKind::RenderPage { page, .. } => fmt(t("Look at slide {slide}"), &[("slide", &page.to_string())]),
+        DocActionKind::Save => t("Save the presentation").to_string(),
+        DocActionKind::Undo => t("Undo the last change").to_string(),
         DocActionKind::Print | DocActionKind::ExportPdf | DocActionKind::ExportFile => kind.summary(),
     }
 }
@@ -1274,13 +1301,14 @@ mod tests {
     use egui_kittest::kittest::Queryable;
 
     use super::*;
-    use crate::{NoraInbox, Services, UiState, theme};
+    use crate::i18n::{Lang, tr};
+    use crate::{NoraInbox, Services, UiState};
 
     type Outbox = Arc<Mutex<Vec<HttpRequest>>>;
     type Harness = egui_kittest::Harness<'static, SlideApp>;
 
     fn app(services: Services) -> SlideApp {
-        let mut app = SlideApp::new(Session::with_new(), services);
+        let mut app = crate::test_harness::bare(Session::with_new(), services);
         // The speaker notes under the slide are a text box too: hidden, so that the pane's is the only one.
         app.ui.notes = false;
         app
@@ -1300,17 +1328,24 @@ mod tests {
     }
 
     fn harness(app: SlideApp) -> Harness {
-        let mut h = Harness::builder().with_size(egui::vec2(1440.0, 900.0)).build_ui_state(
-            |ui, app: &mut SlideApp| {
-                let ctx = ui.ctx().clone();
-                app.logic(&ctx);
-                app.ui(ui);
-            },
-            app,
-        );
+        let mut h = crate::test_harness::shown(app, egui::vec2(1440.0, 900.0));
         // The app keeps asking for frames, so frames are stepped rather than run to rest.
         h.run_steps(4);
         h
+    }
+
+    /// The interface's language `code` is said in.
+    fn lang(code: &str) -> Lang {
+        Lang::from_code(code).unwrap_or_else(|| panic!("{code} has no catalog"))
+    }
+
+    /// What `words` says with the interface in the language `code`.
+    fn said<T>(code: &str, words: impl FnOnce() -> T) -> T {
+        let before = crate::i18n::current();
+        crate::i18n::set_current(lang(code));
+        let said = words();
+        crate::i18n::set_current(before);
+        said
     }
 
     fn answer(inbox: &NoraInbox, request: &HttpRequest, message: Value) {
@@ -1405,7 +1440,8 @@ mod tests {
         }));
         assert_eq!(run(&mut a, DocActionKind::Print).unwrap()["dialog"], true);
         assert_eq!(printed.lock().unwrap_or_else(|e| e.into_inner()).len(), 1);
-        let mut bare = deck();
+        // In a browser whose page has no dialog to open (the desktop hands the PDF to its viewer).
+        let mut bare = crate::test_harness::HostPage::default().app(Session::with_new());
         assert!(run(&mut bare, DocActionKind::Print).unwrap_err().contains("not available"));
     }
 
@@ -1471,14 +1507,7 @@ mod tests {
         assert_eq!(h.state().nora.session.thread_id(), Some("t1"), "on the same conversation");
         // In a narrow window, her sphere alone, still left of the icons.
         let (services, _, _) = connected();
-        let mut narrow = Harness::builder().with_size(egui::vec2(640.0, 600.0)).build_ui_state(
-            |ui, app: &mut SlideApp| {
-                let ctx = ui.ctx().clone();
-                app.logic(&ctx);
-                app.ui(ui);
-            },
-            app(services),
-        );
+        let mut narrow = crate::test_harness::shown(app(services), egui::vec2(640.0, 600.0));
         narrow.run_steps(4);
         let button = narrow.get_by_label("Ask Nora").rect();
         assert_eq!(button.width(), craft_nora_ui::launcher::PILL_HEIGHT, "her sphere alone: {button:?}");
@@ -1486,17 +1515,17 @@ mod tests {
         let h = harness(app(Services::default()));
         assert!(h.query_by_label("Ask Nora").is_none());
         // In the pane's languages.
-        assert_eq!(tr(Lang::Fr, "Ask Nora"), "Demander à Nora");
-        assert_eq!(tr(Lang::De, "Nora, the Neoffice assistant"), "Nora, die Neoffice-Assistentin");
+        assert_eq!(tr(lang("fr"), "Ask Nora"), "Demander à Nora");
+        assert_eq!(tr(lang("de"), "Nora, the Neoffice assistant"), "Nora, die Neoffice-Assistentin");
     }
 
     /// Preferences › Assistant is the `ui.nora` setting, in the person's language.
     #[test]
     fn the_preferences_switch_shows_and_hides_the_pane() {
-        let mut a = app(Services::default());
-        a.run("app.preferences", json!({})).unwrap();
-        let mut h = harness(a);
-        assert!(h.query_by_label("Assistant").is_some(), "the section is there");
+        let mut h = harness(app(Services::default()));
+        h.state_mut().run("app.preferences", json!({})).unwrap();
+        h.run_steps(4);
+        assert!(h.query_all_by_label("Assistant").next().is_some(), "the section is there");
         h.get_by_label("Show the Nora assistant pane (experimental)").click();
         h.run_steps(4);
         assert!(h.state().ui.nora_pane, "the checkbox turns it on");
@@ -1505,9 +1534,10 @@ mod tests {
         assert!(!h.state().ui.nora_pane, "and off again");
 
         let mut a = app(Services::default());
-        a.nora.lang = Lang::Fr;
-        a.run("app.preferences", json!({})).unwrap();
-        let h = harness(a);
+        a.ui.language = "fr".into();
+        let mut h = harness(a);
+        h.state_mut().run("app.preferences", json!({})).unwrap();
+        h.run_steps(4);
         assert!(h.query_by_label("Afficher le volet de l'assistant Nora (expérimental)").is_some());
     }
 
@@ -1531,21 +1561,21 @@ mod tests {
     /// The words of the pane follow the person's language.
     #[test]
     fn the_pane_speaks_the_persons_language() {
-        for (lang, offline, new_conversation) in [
-            (Lang::Fr, "Nora n'est pas encore disponible dans cette version", "Nouvelle conversation"),
-            (Lang::De, "Nora ist in dieser Version noch nicht verfügbar", "Neues Gespräch"),
-            (Lang::It, "Nora non è ancora disponibile in questa versione", "Nuova conversazione"),
+        for (code, offline, new_conversation) in [
+            ("fr", "Nora n'est pas encore disponible dans cette version", "Nouvelle conversation"),
+            ("de", "Nora ist in dieser Version noch nicht verfügbar", "Neues Gespräch"),
+            ("it", "Nora non è ancora disponibile in questa versione", "Nuova conversazione"),
         ] {
             let mut a = app(Services::default());
-            a.nora.lang = lang;
+            a.ui.language = code.into();
             a.run("ui.nora", json!({"on": true})).unwrap();
             let h = harness(a);
-            assert!(h.query_by_label(offline).is_some(), "{lang:?}");
-            assert!(h.query_by_label(new_conversation).is_some(), "{lang:?}");
-            assert!(h.query_by_label("New conversation").is_none(), "{lang:?}");
+            assert!(h.query_by_label(offline).is_some(), "{code}");
+            assert!(h.query_by_label(new_conversation).is_some(), "{code}");
+            assert!(h.query_by_label("New conversation").is_none(), "{code}");
         }
         let mut a = app(Services::default());
-        a.nora.lang = Lang::Fr;
+        a.ui.language = "fr".into();
         a.run("ui.nora", json!({"on": true})).unwrap();
         let h = harness(a);
         assert!(h.query_by_label("Demandez à Nora d'écrire, de réécrire, de traduire ou de mettre en forme votre présentation.").is_some());
@@ -1556,24 +1586,24 @@ mod tests {
     /// row of its own.
     #[test]
     fn the_panel_draws_its_own_head_and_its_close_button_closes_the_pane() {
-        for (lang, name, close, new_conversation) in [
-            (Lang::En, "Nora", "Close", "New conversation"),
-            (Lang::Fr, "Nora", "Fermer", "Nouvelle conversation"),
-            (Lang::De, "Nora", "Schliessen", "Neues Gespräch"),
+        for (code, name, close, new_conversation) in [
+            ("en", "Nora", "Close", "New conversation"),
+            ("fr", "Nora", "Fermer", "Nouvelle conversation"),
+            ("de", "Nora", tr(lang("de"), "Close"), "Neues Gespräch"),
         ] {
             let (services, _, _) = connected();
             let mut a = app(services);
-            a.nora.lang = lang;
+            a.ui.language = code.into();
             a.run("ui.nora", json!({"on": true})).unwrap();
             let mut h = harness(a);
-            assert_eq!(h.query_all_by_label(name).count(), 1, "{lang:?}: her name at the head of the panel, once");
-            assert!(h.query_by_label(new_conversation).is_some(), "{lang:?}");
+            assert_eq!(h.query_all_by_label(name).count(), 1, "{code}: her name at the head of the panel, once");
+            assert!(h.query_by_label(new_conversation).is_some(), "{code}");
             assert!(h.state().nora.panel.closable, "the panel carries the close button");
             h.get_by_label(close).click();
             h.run_steps(4);
-            assert!(!h.state().ui.nora_pane, "{lang:?}: closed by the panel's button");
-            assert!(h.query_by_label(new_conversation).is_none(), "{lang:?}: nothing of the pane is drawn any more");
-            assert!(!h.state_mut().nora.panel.take_close_request(), "{lang:?}: the request was taken");
+            assert!(!h.state().ui.nora_pane, "{code}: closed by the panel's button");
+            assert!(h.query_by_label(new_conversation).is_none(), "{code}: nothing of the pane is drawn any more");
+            assert!(!h.state_mut().nora.panel.take_close_request(), "{code}: the request was taken");
         }
     }
 
@@ -1685,7 +1715,7 @@ mod tests {
 
         // The same page in French.
         let mut a = app(Services::default());
-        a.nora.lang = Lang::Fr;
+        a.ui.language = "fr".into();
         a.run("ui.nora", json!({"on": true})).unwrap();
         let h = harness(a);
         for word in [
@@ -1702,17 +1732,17 @@ mod tests {
     /// made can be taken back by a button under it, which exists only once she changed something.
     #[test]
     fn what_nora_is_doing_is_said_in_words_and_undo_exists_once_she_changed_something() {
-        for (lang, thinking) in [(Lang::En, "Nora is thinking…"), (Lang::Fr, "Nora réfléchit…")] {
+        for (code, thinking) in [("en", "Nora is thinking…"), ("fr", "Nora réfléchit…")] {
             let (services, outbox, inbox) = connected();
             let mut a = app(services);
             a.run("ui.nora", json!({"on": true})).unwrap();
             let mut h = harness(a);
             let polls = start(&mut h, &outbox, &inbox, "Write a greeting");
-            h.state_mut().nora.lang = lang;
+            h.state_mut().ui.language = code.into();
             h.run_steps(2);
-            assert!(h.query_by_label(thinking).is_some(), "{lang:?}: she is thinking");
-            assert!(h.query_by_label("Nora is working…").is_none(), "{lang:?}");
-            assert!(h.query_by_label(tr(lang, "Undo this change")).is_none(), "{lang:?}: nothing to take back yet");
+            assert!(h.query_by_label(thinking).is_some(), "{code}: she is thinking");
+            assert!(h.query_by_label("Nora is working…").is_none(), "{code}");
+            assert!(h.query_by_label(tr(lang(code), "Undo this change")).is_none(), "{code}: nothing to take back yet");
             // She types: the line follows what she does.
             let actions = polls.iter().find(|r| r.path.ends_with("get_browser_actions")).expect("the actions are read");
             let messages = polls.iter().find(|r| r.path.ends_with("get_messages")).expect("the replies are read");
@@ -1729,11 +1759,11 @@ mod tests {
                     }
                 }
                 h.run_steps(2);
-                if h.query_by_label(tr(lang, "Undo this change")).is_some() {
+                if h.query_by_label(tr(lang(code), "Undo this change")).is_some() {
                     break;
                 }
             }
-            assert!(h.query_by_label(tr(lang, "Undo this change")).is_some(), "{lang:?}: the button under the change");
+            assert!(h.query_by_label(tr(lang(code), "Undo this change")).is_some(), "{code}: the button under the change");
         }
     }
 
@@ -1751,15 +1781,15 @@ mod tests {
             assert!(!h.state().nora.panel.can_dictate(), "no microphone to open outside a browser");
             assert!(h.query_by_label("Dictate").is_none());
             // A recording goes to the server in the language of the interface (two letters).
-            for (lang, code) in [(Lang::En, "en"), (Lang::Fr, "fr"), (Lang::De, "de"), (Lang::It, "it"), (Lang::Es, "es")] {
-                h.state_mut().nora.lang = lang;
+            for code in ["en", "fr", "de", "it", "es"] {
+                h.state_mut().ui.language = code.into();
                 h.run_steps(2);
                 let sent = h.state_mut().nora.session.handle(Input::Transcribe { audio_base64: "AAAA".into(), mime: "audio/webm".into() });
                 let ctx = h.ctx.clone();
                 perform(h.state_mut(), sent, &ctx);
                 let calls = take(&outbox);
                 let call = calls.iter().find(|r| r.path.ends_with("stt.transcribe")).expect("the recording is sent to be written down");
-                assert_eq!(call.body["language"], code, "{lang:?}");
+                assert_eq!(call.body["language"], code, "{code}");
             }
         }
         // The default build asks for nothing.
@@ -1832,22 +1862,22 @@ mod tests {
     #[test]
     fn the_word_lists_are_translated_in_every_language() {
         let default_voice = craft_nora_ui::VoiceWords::default();
-        assert_eq!(format!("{:?}", voice_words(Lang::En)), format!("{default_voice:?}"), "English is the panel's own");
+        assert_eq!(format!("{:?}", said("en", voice_words)), format!("{default_voice:?}"), "English is the panel's own");
         let default_activity = ActivityWords::default();
-        let activity = activity_words(Lang::En);
+        let activity = said("en", activity_words);
         assert_eq!(
             (&activity.thinking, &activity.handing, &activity.seconds),
             (&default_activity.thinking, &default_activity.handing, &default_activity.seconds)
         );
         assert_eq!(activity.reading, "Nora is reading the presentation…");
         assert_eq!(activity.writing, "Nora is editing the presentation…");
-        let pane = pane_words(Lang::En, true);
+        let pane = said("en", || pane_words(true));
         assert_eq!((pane.close.as_str(), pane.undo_change.as_str(), pane.greeting.as_str()), ("Close", "Undo this change", "How can I help?"));
         assert_eq!(pane.suggestions.len(), 4, "with a file the page named");
-        assert_eq!(pane_words(Lang::En, false).suggestions.len(), 3, "nothing to file without one");
+        assert_eq!(said("en", || pane_words(false)).suggestions.len(), 3, "nothing to file without one");
 
-        let words = |lang: Lang| -> Vec<String> {
-            let (pane, activity, voice) = (pane_words(lang, true), activity_words(lang), voice_words(lang));
+        let words = |code: &str| -> Vec<String> {
+            let (pane, activity, voice) = (said(code, || pane_words(true)), said(code, activity_words), said(code, voice_words));
             let mut all = vec![pane.close, pane.undo_change, pane.greeting];
             all.extend(pane.suggestions);
             all.extend([activity.thinking, activity.reading, activity.writing, activity.handing]);
@@ -1863,17 +1893,17 @@ mod tests {
             ]);
             all
         };
-        let english = words(Lang::En);
-        for lang in [Lang::Fr, Lang::De, Lang::It, Lang::Es] {
-            let translated = words(lang);
+        let english = words("en");
+        for code in ["fr", "de", "it", "es"] {
+            let translated = words(code);
             assert_eq!(translated.len(), english.len());
             for (said, original) in translated.iter().zip(&english) {
-                assert!(!said.is_empty() && said != original, "{lang:?}: {original:?} is not translated ({said:?})");
-                assert_eq!(said.ends_with('…'), original.ends_with('…'), "{lang:?}: the ellipsis of {original:?}");
+                assert!(!said.is_empty() && said != original, "{code}: {original:?} is not translated ({said:?})");
+                assert_eq!(said.ends_with('…'), original.ends_with('…'), "{code}: the ellipsis of {original:?}");
             }
-            assert_eq!(activity_words(lang).seconds, "s", "{lang:?}: the second's symbol");
+            assert_eq!(said(code, activity_words).seconds, "s", "{code}: the second's symbol");
         }
-        let french = words(Lang::Fr);
+        let french = words("fr");
         assert_eq!(
             french,
             [
@@ -2131,7 +2161,7 @@ mod tests {
             assert_eq!(observation.body["observation"]["ok"], false, "{callback}");
             assert!(observation.body["observation"]["error"].as_str().unwrap_or_default().contains("refused"), "{callback}");
         }
-        assert_eq!(h.state().ui.brightness, theme::Brightness::Light, "the person's appearance is theirs");
+        assert_eq!(h.state().ui.brightness, crate::state::Brightness::Light, "the person's appearance is theirs");
         assert!(h.state().ui.nora_pane, "and so is the pane");
     }
 
@@ -2280,12 +2310,11 @@ mod tests {
     #[test]
     fn undo_leaves_a_presentation_changed_since_alone() {
         let mut a = deck();
-        a.nora.lang = Lang::Fr;
         run(&mut a, execute("slide.new", json!({"title": "Three"}))).unwrap();
         // The person changes the presentation after Nora: undoing a step now would take back theirs.
         a.run("slide.new", json!({"title": "Mine"})).unwrap();
         let before = Arc::clone(&a.session.active().unwrap().doc);
-        let error = run(&mut a, DocActionKind::Undo).unwrap_err();
+        let error = said("fr", || run(&mut a, DocActionKind::Undo)).unwrap_err();
         assert_eq!(error, "Vous avez modifié la présentation après Nora : utilisez plutôt la fonction Annuler de l'éditeur.");
         assert!(Arc::ptr_eq(&a.session.active().unwrap().doc, &before), "nothing is undone");
         assert_eq!(slides(&a), 4);
@@ -2378,7 +2407,7 @@ mod tests {
         ] {
             assert_eq!(policy.check(denied), Decision::Deny, "{denied}");
         }
-        for (id, ..) in crate::UI_COMMANDS {
+        for id in crate::app::catalog::UI_COMMANDS.iter().map(|command| command.id) {
             assert_eq!(policy.check(id), Decision::Deny, "{id} is the interface's");
         }
         // No other editing command of the engine is caught by a prefix: only files, windows, the slide show, the person's
@@ -2454,83 +2483,57 @@ mod tests {
         run(&mut a, execute("shape.effects", json!({"shadow": {"color": "#000000", "blur": 4, "dist": 3, "dir": 45}}))).unwrap();
     }
 
-    /// A drag of a slide in the thumbnails or the slide sorter moves slides by their index: Nora's actions wait for it
-    /// to end, as they wait for a drag on the slide.
+    /// A drag in one of the window's lists (a slide in the thumbnails or the slide sorter, a whole section, an object's row in
+    /// the Selection pane) moves things by their index: Nora's actions wait for it to end, as for a drag on the slide.
     #[test]
-    fn nora_waits_while_the_person_drags_a_slide_thumbnail() {
+    fn nora_waits_while_the_person_drags_in_a_list_of_the_window() {
         let mut a = deck();
-        let (uid, ids) = {
-            let d = a.session.active().unwrap();
-            (d.uid, vec![d.doc.slides[0].id])
-        };
-        a.thumb_drag = Some(crate::thumbs::SlideDrag { uid, ids, slot: 1 });
-        let before = Arc::clone(&a.session.active().unwrap().doc);
         let ctx = egui::Context::default();
+        // A pass of the window with the primary button down where `at` says, or up.
+        let pass = |a: &mut SlideApp, at: Option<egui::Pos2>, pressed: Option<bool>| -> Vec<Output> {
+            let mut raw = egui::RawInput::default();
+            raw.events.extend(at.map(egui::Event::PointerMoved));
+            if let (Some(pos), Some(pressed)) = (at, pressed) {
+                raw.events.push(egui::Event::PointerButton { pos, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() });
+            }
+            let mut outputs = Vec::new();
+            let mut out = ctx.run_ui(raw, |ui| outputs.extend(incoming(a, ui.ctx())));
+            out.textures_delta.clear();
+            outputs
+        };
+        let before = Arc::clone(&a.session.active().unwrap().doc);
+        assert!(pass(&mut a, Some(egui::pos2(40.0, 100.0)), Some(true)).is_empty());
+        assert!(!a.nora.dragging, "a press is not a drag yet");
+        assert!(pass(&mut a, Some(egui::pos2(40.0, 180.0)), None).is_empty());
         perform(&mut a, vec![Output::Document(DocumentCall { id: 1, kind: execute("slide.delete", json!({"index": 0})) })], &ctx);
         assert!(Arc::ptr_eq(&a.session.active().unwrap().doc, &before), "no slide moves under the person's drag");
-        assert!(released(&mut a).is_empty(), "still dragging");
-        a.thumb_drag = None;
-        let outputs = released(&mut a);
+        assert!(pass(&mut a, Some(egui::pos2(40.0, 190.0)), None).is_empty(), "still dragging");
+        let outputs = pass(&mut a, Some(egui::pos2(40.0, 190.0)), Some(false));
         perform(&mut a, outputs, &ctx);
         assert_eq!(slides(&a), 1, "played once the drag ended");
     }
 
-    /// A section dragged in the slide sorter, or an object's row in the Selection pane, moves things by their index
-    /// too: Nora's actions wait for those drags as well.
+    /// A tool's drag on the slide (drawing a shape here) holds Nora's actions too, until the pointer lets go.
     #[test]
-    fn nora_waits_while_the_person_drags_a_section_or_a_selection_pane_row() {
-        let ctx = egui::Context::default();
-        for section in [true, false] {
-            let mut a = deck();
-            if section {
-                a.sorter.drag = Some((0, 1));
-            } else {
-                a.selpane.drag = Some((1, None));
-            }
-            let before = Arc::clone(&a.session.active().unwrap().doc);
-            perform(&mut a, vec![Output::Document(DocumentCall { id: 1, kind: execute("slide.delete", json!({"index": 0})) })], &ctx);
-            assert!(Arc::ptr_eq(&a.session.active().unwrap().doc, &before), "nothing moves under the person's drag (section {section})");
-            assert!(released(&mut a).is_empty(), "still dragging (section {section})");
-            a.sorter.drag = None;
-            a.selpane.drag = None;
-            let outputs = released(&mut a);
-            perform(&mut a, outputs, &ctx);
-            assert_eq!(slides(&a), 1, "played once the drag ended (section {section})");
-        }
-    }
-
-    /// A tool's drag on the slide (drawing a shape here) and a guide being dragged hold Nora's actions too, until the
-    /// pointer lets go.
-    #[test]
-    fn nora_waits_while_a_tool_draws_or_a_guide_moves() {
+    fn nora_waits_while_a_tool_draws() {
         let ctx = egui::Context::default();
         let press = |a: &mut SlideApp, kind: deckcraft_engine::PointerKind, x: f64, y: f64| {
             let ev = deckcraft_engine::PointerEvent { kind, x, y, mods: Default::default(), tol: 4.0, pressure: None };
             a.session.pointer(ev).unwrap();
         };
-        for guide in [false, true] {
-            let mut a = deck();
-            if guide {
-                a.session.tool.guide_drag = Some((0, 100.0));
-            } else {
-                a.session.set_tool(deckcraft_engine::ToolKind::Shape { preset: "rect".into() });
-                press(&mut a, deckcraft_engine::PointerKind::Down, 500.0, 400.0);
-                assert!(a.session.tool.dragging(), "the rectangle is being drawn");
-            }
-            let before = Arc::clone(&a.session.active().unwrap().doc);
-            perform(&mut a, vec![Output::Document(DocumentCall { id: 1, kind: execute("slide.delete", json!({"index": 0})) })], &ctx);
-            assert!(Arc::ptr_eq(&a.session.active().unwrap().doc, &before), "nothing changes under the gesture (guide {guide})");
-            assert!(released(&mut a).is_empty(), "still dragging (guide {guide})");
-            if guide {
-                a.session.tool.guide_drag = None;
-            } else {
-                press(&mut a, deckcraft_engine::PointerKind::Up, 600.0, 450.0);
-                assert!(!a.session.tool.dragging());
-            }
-            let outputs = released(&mut a);
-            perform(&mut a, outputs, &ctx);
-            assert_eq!(slides(&a), 1, "played once the gesture ended (guide {guide})");
-        }
+        let mut a = deck();
+        a.session.set_tool(deckcraft_engine::ToolKind::Shape { preset: "rect".into() });
+        press(&mut a, deckcraft_engine::PointerKind::Down, 500.0, 400.0);
+        assert!(a.session.tool.dragging(), "the rectangle is being drawn");
+        let before = Arc::clone(&a.session.active().unwrap().doc);
+        perform(&mut a, vec![Output::Document(DocumentCall { id: 1, kind: execute("slide.delete", json!({"index": 0})) })], &ctx);
+        assert!(Arc::ptr_eq(&a.session.active().unwrap().doc, &before), "nothing changes under the gesture");
+        assert!(released(&mut a).is_empty(), "still dragging");
+        press(&mut a, deckcraft_engine::PointerKind::Up, 600.0, 450.0);
+        assert!(!a.session.tool.dragging());
+        let outputs = released(&mut a);
+        perform(&mut a, outputs, &ctx);
+        assert_eq!(slides(&a), 1, "played once the gesture ended");
     }
 
     /// Actions that arrive in the frame the pointer lets go play after the ones that waited for it, in their order.
@@ -2552,7 +2555,7 @@ mod tests {
         let first = Waiting::new(&a, DocumentCall { id: 900, kind: execute("slide.new", json!({"title": "First"})) });
         a.nora.waiting.push(first);
         answer(&inbox, &actions, json!({"actions": [{"action": "doc_execute", "command": "slide.new", "params": {"title": "Second"}}]}));
-        let outputs = incoming(&mut a);
+        let outputs = incoming(&mut a, &egui::Context::default());
         perform(&mut a, outputs, &egui::Context::default());
         let titles: Vec<String> = a.session.active().unwrap().doc.slides.iter().map(|s| s.title()).collect();
         assert_eq!(titles, ["", "First", "Second"], "in the order Nora asked");
@@ -2721,25 +2724,34 @@ mod tests {
 
     #[test]
     fn save_is_the_app_s_and_says_whether_the_presentation_was_saved() {
-        // A hosting page that takes the presentation.
-        let services = Services {
-            host_save: Some(Box::new(|d: &mut DocState| {
-                d.saved_doc = Arc::clone(&d.doc);
-                Ok(())
-            })),
-            ..Services::default()
+        // A hosting page: Nora hears what the page says, once it has said it.
+        let ctx = egui::Context::default();
+        let asks = |a: &mut SlideApp| {
+            a.run("slide.new", json!({})).unwrap();
+            perform(a, vec![Output::Document(DocumentCall { id: 1, kind: DocActionKind::Save })], &ctx);
+            assert_eq!(a.nora.saving.len(), 1, "she waits for the page");
+            assert!(settled(a).is_empty());
+            assert_eq!(a.nora.saving.len(), 1, "and goes on waiting while it says nothing");
         };
-        let mut a = app(services);
-        a.run("slide.new", json!({})).unwrap();
-        assert!(a.session.active().unwrap().is_dirty());
-        assert_eq!(run(&mut a, DocActionKind::Save).unwrap(), json!({"saved": true, "name": "Presentation1"}));
+        let page = crate::test_harness::HostPage::default();
+        let mut a = page.app(Session::with_new());
+        asks(&mut a);
+        assert_eq!(page.handed().len(), 1);
+        page.saves.answered(&page.handed()[0].0, Ok(()));
+        a.logic(&ctx);
         assert!(!a.session.active().unwrap().is_dirty());
-        // A page that refuses: Nora hears why.
-        let services = Services { host_save: Some(Box::new(|_: &mut DocState| Err("the Drive is full".into()))), ..Services::default() };
-        let mut a = app(services);
-        a.run("slide.new", json!({})).unwrap();
-        let error = run(&mut a, DocActionKind::Save).unwrap_err();
-        assert!(error.contains("was not saved") && error.contains("the Drive is full"), "{error}");
+        settled(&mut a);
+        assert!(a.nora.saving.is_empty(), "she has her answer");
+        // A page that refuses: the presentation stays unsaved, and the status bar says why.
+        let page = crate::test_harness::HostPage::default();
+        let mut a = page.app(Session::with_new());
+        asks(&mut a);
+        page.saves.answered(&page.handed()[0].0, Err("the Drive is full".into()));
+        a.logic(&ctx);
+        assert!(a.session.active().unwrap().is_dirty());
+        assert!(a.status.as_ref().is_some_and(|(said, _)| said.contains("the Drive is full")), "{:?}", a.status);
+        settled(&mut a);
+        assert!(a.nora.saving.is_empty());
         // Nowhere to save it (no file, no page, no dialog): not saved either.
         let mut a = app(Services::default());
         a.run("slide.new", json!({})).unwrap();
@@ -2772,9 +2784,9 @@ mod tests {
         let mut a = deck();
         let ctx = egui::Context::default();
         let uid = a.session.active().map(|d| d.uid);
-        let old = Waiting { call: DocumentCall { id: 1, kind: execute("slide.new", json!({})) }, since_ms: crate::now_ms() - 120_000.0, uid };
+        let old = Waiting { call: DocumentCall { id: 1, kind: execute("slide.new", json!({})) }, since_ms: monotonic_ms() - 120_000.0, uid };
         let elsewhere =
-            Waiting { call: DocumentCall { id: 2, kind: execute("slide.new", json!({})) }, since_ms: crate::now_ms(), uid: Some(u64::MAX) };
+            Waiting { call: DocumentCall { id: 2, kind: execute("slide.new", json!({})) }, since_ms: monotonic_ms(), uid: Some(u64::MAX) };
         a.nora.waiting.extend([old, elsewhere]);
         let outputs = released(&mut a);
         assert!(outputs.iter().all(|o| !matches!(o, Output::Document(_))), "neither is played");
@@ -2797,16 +2809,16 @@ mod tests {
     /// The sentences of the pane are words of the person's language, not the core's English.
     #[test]
     fn actions_are_described_in_the_pane_s_words() {
-        assert_eq!(describe(Lang::En, &DocActionKind::Save), "Save the presentation");
-        assert_eq!(describe(Lang::Fr, &DocActionKind::Save), "Enregistrer la présentation");
-        assert_eq!(describe(Lang::De, &execute("format.bold", json!({}))), "format.bold ausführen");
+        assert_eq!(said("en", || describe(&DocActionKind::Save)), "Save the presentation");
+        assert_eq!(said("fr", || describe(&DocActionKind::Save)), "Enregistrer la présentation");
+        assert_eq!(said("de", || describe(&execute("format.bold", json!({})))), "format.bold ausführen");
         let one = vec![call("slide.new", json!({}))];
-        assert_eq!(describe(Lang::En, &DocActionKind::Batch { commands: one.clone() }), "Run slide.new", "a batch of one names its command");
-        assert_eq!(describe(Lang::Fr, &DocActionKind::Batch { commands: [one.clone(), one].concat() }), "Exécuter 2 commandes");
-        assert_eq!(describe(Lang::It, &DocActionKind::RenderPage { page: 3, scale: 1.0 }), "Consultare la diapositiva 3");
-        let typed = describe(Lang::En, &type_text(&"é".repeat(60), false));
+        assert_eq!(said("en", || describe(&DocActionKind::Batch { commands: one.clone() })), "Run slide.new", "a batch of one names its command");
+        assert_eq!(said("fr", || describe(&DocActionKind::Batch { commands: [one.clone(), one].concat() })), "Exécuter 2 commandes");
+        assert_eq!(said("it", || describe(&DocActionKind::RenderPage { page: 3, scale: 1.0 })), "Consultare la diapositiva 3");
+        let typed = said("en", || describe(&type_text(&"é".repeat(60), false)));
         assert!(typed.starts_with("Type \"") && typed.ends_with("…\""), "{typed}");
-        assert_eq!((labels(Lang::Fr).describe)(&DocActionKind::Observe), "Lire la présentation", "the panel's own function says the same");
+        assert_eq!(said("fr", || (labels().describe)(&DocActionKind::Observe)), "Lire la présentation", "the panel's own function says the same");
     }
 
     /// While Nora works, the pane's Send button is a Stop button: a click ends her turn there and then, the pane says
@@ -2831,7 +2843,7 @@ mod tests {
     fn no_answer_from_nora_is_said_in_the_pane_s_language() {
         let (services, outbox, inbox) = connected();
         let mut a = app(services);
-        a.nora.lang = Lang::Fr;
+        a.ui.language = "fr".into();
         a.run("ui.nora", json!({"on": true})).unwrap();
         let mut h = harness(a);
         h.state_mut().nora.panel.set_draft("Bonjour");
@@ -2844,8 +2856,8 @@ mod tests {
         h.run_steps(4);
         assert!(h.query_by_label("Nora n'a pas pu être jointe. Vérifiez la connexion et réessayez.").is_some());
         assert!(h.query_by_label("No answer from Nora: TypeError: Failed to fetch").is_none());
-        assert_eq!(error_worder(Lang::De)(&NoraError::Http(403)), "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.");
-        assert_eq!(error_worder(Lang::It)(&NoraError::Http(502)), "Il server non ha potuto rispondere (errore 502). Riprovi tra poco.");
+        assert_eq!(said("de", || error_words(&NoraError::Http(403))), "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.");
+        assert_eq!(said("it", || error_words(&NoraError::Http(502))), "Il server non ha potuto rispondere (errore 502). Riprovi tra poco.");
     }
 
     /// The page that hosts the editor names the file a presentation is: Nora is told its id with each message about

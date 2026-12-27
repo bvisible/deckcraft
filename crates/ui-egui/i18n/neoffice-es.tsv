@@ -1,0 +1,584 @@
+# //// Neoffice — added file (no upstream equivalent): the Spanish of the interface strings craft-i18n has no row for yet.
+# The format is craft-i18n's (context, English, Spanish, a tab between them); build.rs adds these rows to its shared Spanish catalog,
+# where the interface framework finds its own words too. A row craft-i18n gains wins over ours: to remove once upstream has them all.
+	(missing)	(no disponible)
+	+ New Slide	+ Nueva diapositiva
+	1 picture	1 imagen
+	1 picture with title	1 imagen con título
+	2 pictures	2 imágenes
+	2 pictures with title	2 imágenes con título
+	4 pictures	4 imágenes
+	4 pictures with title	4 imágenes con título
+	A fixed copy that keeps its layout on any device	Una copia fija que conserva el diseño en cualquier dispositivo
+	A+	A+
+	A-	A-
+	A. B. C.	A. B. C.
+	AaBbCcDd	AaBbCcDd
+	Accent 1	Énfasis 1
+	Accent 2	Énfasis 2
+	Accent 3	Énfasis 3
+	Accent 4	Énfasis 4
+	Accent 5	Énfasis 5
+	Accent 6	Énfasis 6
+	Accept All	Aceptar todo
+	Action Button: {kind}	Botón de acción: {kind}
+	Action on click	Acción al hacer clic
+	Action on mouse over	Acción al pasar el ratón
+	Add Assistant	Añadir asistente
+	Add Font	Agregar fuente
+	Add Horizontal Guide	Agregar guía horizontal
+	Add Shape Above	Añadir forma encima
+	Add Shape After	Añadir forma después
+	Add Shape Before	Añadir forma antes
+	Add Shape Below	Añadir forma debajo
+	Add Vertical Guide	Agregar guía vertical
+	Add a category	Añadir una categoría
+	Add a picture or a text box first	Agregue antes una imagen o un cuadro de texto
+	Add a tag	Añadir una etiqueta
+	Add a title	Añadir un título
+	Add an author	Añadir un autor
+	Add comments	Añadir comentarios
+	Add to Quick Access Toolbar	Añadir a la barra de herramientas de acceso rápido
+	After Previous	Después de anterior
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Los agentes usan DeckCraft sin ventana. El interruptor Configuración › Agentes de IA de ArtCraft Launcher les permite acceder a la ventana abierta una vez activado el indicador AI-MCP de la suite.
+	Align Bottom	Alinear abajo
+	Align Center	Centrar
+	Align Middle	Alinear al centro
+	Align Selected Objects	Alinear objetos seleccionados
+	Align Top	Alinear arriba
+	Align to Slide	Alinear a la diapositiva
+	All Borders	Todos los bordes
+	All slides	Todas las diapositivas
+	Alt+F	Alt+F
+	Alt+F9	Alt+F9
+	Animated GIF (.gif)	GIF animado (.gif)
+	Animation Gallery	Galería de animaciones
+	Animation Painter	Copiar animación
+	Animation Pane	Panel de animación
+	Animations on Slide	Animaciones en la diapositiva
+	Apply to	Aplicar a
+	Arrow at end	Flecha al final
+	Arrow at start	Flecha al principio
+	Arrows at both ends	Flechas en ambos extremos
+	As One Object	Como un solo objeto
+	AutoCorrect Options	Opciones de autocorrección
+	Background Styles	Estilos de fondo
+	Basic Cycle	Ciclo básico
+	Basic Process	Proceso básico
+	Before you share it, check the presentation for things people with disabilities might find hard to read.	Antes de compartirla, compruebe si la presentación contiene elementos que las personas con discapacidad podrían tener dificultades para leer.
+	Begin arrow	Flecha de inicio
+	Begin size	Tamaño de inicio
+	Bevel	Bisel
+	Black Pen	Bolígrafo negro
+	Blank	En blanco
+	Blue Pen	Bolígrafo azul
+	Body	Cuerpo
+	Body font	Fuente del texto
+	Body sample  {font}	Ejemplo de texto de cuerpo  {font}
+	Bottom Border	Borde inferior
+	Bottom bevel	Bisel inferior
+	Bottom left	Inferior izquierda
+	Bottom right	Inferior derecha
+	Browse for Themes needs the desktop app for now	Explorar temas requiere por ahora la aplicación de escritorio
+	Browsed at a kiosk (full screen)	Vista en un quiosco (pantalla completa)
+	Browsed by an individual (window)	Vista por una persona (ventana)
+	Bulleted	Con viñetas
+	By	En
+	By Paragraph	Por párrafo
+	CARGO_PKG_VERSION	CARGO_PKG_VERSION
+	Cameo	Cámara
+	Camera	Cámara
+	Cap type	Tipo de extremo
+	Capitalize Each Word	Poner en mayúscula cada palabra
+	Categories	Categorías
+	Check Accessibility	Comprobar accesibilidad
+	Check for Issues	Comprobar si hay problemas
+	Chime	Campanilla
+	Choose a Diagram Graphic	Elegir un gráfico de diagrama
+	Choose a body font.	Elija una fuente para el texto.
+	Choose a font	Elija una fuente
+	Choose a heading font.	Elija una fuente para los títulos.
+	Choose where to save	Elija dónde guardar
+	Click	Clic
+	Click icon to add chart	Haga clic en el icono para agregar un gráfico
+	Click icon to add media	Haga clic en el icono para agregar contenido multimedia
+	Click icon to add picture	Haga clic en el icono para agregar una imagen
+	Click icon to add table	Haga clic en el icono para agregar una tabla
+	Click the slide to zoom in. Esc cancels.	Haga clic en la diapositiva para ampliar. Esc cancela.
+	Click to add first slide	Haga clic para agregar la primera diapositiva
+	Click to add subtitle	Haga clic para agregar un subtítulo
+	Click to add title	Haga clic para agregar un título
+	Close Master View	Cerrar vista de patrón
+	Cmd+,	Cmd+,
+	Cmd+-	Cmd+-
+	Cmd+=	Cmd+=
+	Cmd+Alt+V	Cmd+Alt+V
+	Cmd+F	Cmd+F
+	Cmd+F1	Cmd+F1
+	Cmd+H	Cmd+H
+	Cmd+P	Cmd+P
+	Cmd+Shift+P	Cmd+Shift+P
+	Cmd+W	Cmd+W
+	Color At	Color en
+	Commit Composition	Confirmar composición
+	Compare needs the desktop app for now	Comparar requiere por ahora la aplicación de escritorio
+	Compose Text	Redactar texto
+	Compound type	Tipo compuesto
+	Connection Sites	Puntos de conexión
+	Content	Contenido
+	Content with Caption	Contenido con título
+	Contour	Contorno
+	Convert to Diagram	Convertir en diagrama
+	Copied the path	Ruta copiada
+	Copy shapes to keep their source formatting.	Copie las formas para conservar su formato de origen.
+	Copy shapes to paste them as a picture.	Copie las formas para pegarlas como imagen.
+	Coral Reef	Arrecife de coral
+	Corner Point	Punto de esquina
+	Couldn't create a private print preview: {error}	No se pudo crear una vista previa de impresión privada: {error}
+	Couldn't save AutoRecover information: {error}	No se pudo guardar la información de autorrecuperación: {error}
+	Couldn't save {name}: {error}	No se pudo guardar {name}: {error}
+	Create PDF	Crear PDF
+	Create PDF Document	Crear documento PDF
+	Crop 10% each side	Recortar 10 % en cada lado
+	Crop 20% each side	Recortar 20 % en cada lado
+	Currency	Monedas
+	Custom Range	Intervalo personalizado
+	Custom Show	Presentación personalizada
+	Custom Show…	Presentación personalizada…
+	Custom character	Carácter personalizado
+	Custom show	Presentación personalizada
+	Custom width	Ancho personalizado
+	Cutout	Recorte
+	Cycle	Ciclo
+	DECKCRAFT_BUILD_DATE	DECKCRAFT_BUILD_DATE
+	DECKCRAFT_BUILD_SHA	DECKCRAFT_BUILD_SHA
+	Dansk	Danés
+	Dark appearance, switch to light	Apariencia oscura, cambiar a clara
+	Dash Dot	Guion punto
+	Dashes	Guiones
+	DeckCraft	DeckCraft
+	DeckCraft Presentation (*.deckcraft)	Presentación de DeckCraft (*.deckcraft)
+	DeckCraft can't export “{format}”	DeckCraft no puede exportar «{format}»
+	DeckCraft can't find “{text}”.	DeckCraft no encuentra «{text}».
+	DeckCraft's own format: everything is kept	Formato propio de DeckCraft: se conserva todo
+	Decorative Text	Texto decorativo
+	Decorative Text style {n}	Estilo de texto decorativo {n}
+	Design Ideas	Ideas de diseño
+	Deutsch (Deutschland)	Alemán (Alemania)
+	Deutsch (Schweiz)	Alemán (Suiza)
+	Diagonal Down Border	Borde diagonal descendente
+	Diagonal Up Border	Borde diagonal ascendente
+	Diagram	Diagrama
+	Diagram Design	Diseño de diagrama
+	Diagram Styles	Estilos de diagrama
+	Diagram items	Elementos del diagrama
+	Diagram text	Texto del diagrama
+	Discard Recovered Presentations	Descartar presentaciones recuperadas
+	Distance from ground	Distancia desde el suelo
+	Do not Autofit	No ajustar automáticamente
+	Download the file	Descargar el archivo
+	Downloaded {name}	{name} descargado
+	Drawing	Dibujo
+	Drum Roll	Redoble de tambor
+	Dynamic Content	Contenido dinámico
+	Edit Diagram Text	Editar texto del diagrama
+	Edit Header & Footer	Editar encabezado y pie de página
+	Edit Shape	Editar forma
+	Ember	Brasa
+	Emphasis	Énfasis
+	End	Fin
+	End arrow	Flecha de fin
+	End of slide show	Fin de la presentación con diapositivas
+	End of slide show, click to exit.	Fin de la presentación con diapositivas; haga clic para salir.
+	End size	Tamaño de fin
+	English (Australia)	Inglés (Australia)
+	English (Canada)	Inglés (Canadá)
+	English (United Kingdom)	Inglés (Reino Unido)
+	English (United States)	Inglés (Estados Unidos)
+	Enter a scheme name.	Escriba un nombre para el esquema.
+	Entrance	Entrada
+	Escape	Esc
+	Español (España)	Español (España)
+	Español (México)	Español (México)
+	Every slide as its own compressed picture	Cada diapositiva como imagen comprimida independiente
+	Every slide as its own picture	Cada diapositiva como imagen independiente
+	Exactly	Exacto
+	Exciting	Llamativo
+	Eyedropper: click the slide (Esc cancels)	Cuentagotas: haga clic en la diapositiva (Esc cancela)
+	F2	F2
+	F5	F5
+	F7	F7
+	Fill & Line	Relleno y línea
+	Film Grain	Grano de película
+	First Slide	Primera diapositiva
+	Fit to slide	Ajustar a la diapositiva
+	Flat	Plano
+	Follow the layout	Seguir el diseño
+	Fonts in Presentation	Fuentes de la presentación
+	Foreground	Primer plano
+	Format Painter	Copiar formato
+	Format Pane	Panel de formato
+	Format Shape	Formato de forma
+	Formatting State	Estado del formato
+	Fragment	Fragmentar
+	Français (Canada)	Francés (Canadá)
+	Français (France)	Francés (Francia)
+	French (France)	Francés (Francia)
+	From Beginning	Desde el principio
+	From Bottom	Desde abajo
+	From Current Slide	Desde la diapositiva actual
+	From Left	Desde la izquierda
+	From Right	Desde la derecha
+	From Top	Desde arriba
+	From bottom left	Desde la esquina inferior izquierda
+	From bottom right	Desde la esquina inferior derecha
+	From center	Desde el centro
+	From top left	Desde la esquina superior izquierda
+	From top right	Desde la esquina superior derecha
+	Full Page Slides	Diapositivas a página completa
+	Get Text	Obtener texto
+	Glow Edges	Bordes brillantes
+	Go to Slide	Ir a diapositiva
+	Gradient fill	Relleno degradado
+	Greek	Griego
+	Grid and Guides	Cuadrícula y guías
+	Half	Media
+	Handouts (1 slide per page)	Documentos para asistentes (1 diapositiva por página)
+	Handouts (2 slides per page)	Documentos para asistentes (2 diapositivas por página)
+	Handouts (3 slides per page)	Documentos para asistentes (3 diapositivas por página)
+	Handouts (4 slides per page)	Documentos para asistentes (4 diapositivas por página)
+	Handouts (6 slides per page)	Documentos para asistentes (6 diapositivas por página)
+	Handouts (9 slides per page)	Documentos para asistentes (9 diapositivas por página)
+	Harbor	Puerto
+	Header	Encabezado
+	Header & Footer	Encabezado y pie de página
+	Heading font	Fuente de títulos
+	Heading sample  {font}	Ejemplo de título  {font}
+	Height (in):	Alto (en pulgadas):
+	Hidden slides	Diapositivas ocultas
+	Hierarchy	Jerarquía
+	Highlighter	Marcador
+	Hyperlink to:	Hipervínculo a:
+	Hyperlink…	Hipervínculo…
+	I. II. III.	I. II. III.
+	Icon Gallery	Galería de iconos
+	In	Entrada
+	Ink to Math	Tinta a matemáticas
+	Ink to Text	Tinta a texto
+	Inner	Interior
+	Insert Picture in Diagram	Insertar imagen en el diagrama
+	Insert Picture in Diagram…	Insertar imagen en el diagrama…
+	Inside Borders	Bordes interiores
+	Inside Horizontal Border	Borde horizontal interior
+	Inside Vertical Border	Borde vertical interior
+	Inspect Presentation	Inspeccionar presentación
+	Inspect Shape	Inspeccionar forma
+	Inspect Slide	Inspeccionar diapositiva
+	Inter	Inter
+	Italiano	Italiano
+	JPEG Picture (*.jpg)	Imagen JPEG (*.jpg)
+	JPEG Pictures, all slides (*.jpg)	Imágenes JPEG, todas las diapositivas (*.jpg)
+	JPEG image (current slide)	Imagen JPEG (diapositiva actual)
+	Join type	Tipo de unión
+	Keep Mouse Cursor Visible	Mantener visible el puntero del ratón
+	Keep Source Formatting	Mantener formato de origen
+	Keep Text Only	Mantener solo texto
+	Keep mouse cursor visible	Mantener visible el puntero del ratón
+	Landscape Orientation	Orientación horizontal
+	Laser	Láser
+	Last Slide	Última diapositiva
+	Last Slide Viewed	Última diapositiva vista
+	Layouts	Diseños
+	Learn More	Más información
+	Left Border	Borde izquierdo
+	Liberation Serif	Liberation Serif
+	Light appearance, switch to dark	Apariencia clara, cambiar a oscura
+	Line Drawing	Dibujo lineal
+	Link…	Hipervínculo…
+	List Commands	Comandos de lista
+	Long Dash	Guion largo
+	Long Dash Dot	Guion largo punto
+	Loose	Separados
+	Manage Presentation	Administrar presentación
+	Mark all text in the presentation as:	Marcar todo el texto de la presentación como:
+	Mark selected text as:	Marcar el texto seleccionado como:
+	Match {n} of {total} on slide {slide} (notes).	Coincidencia {n} de {total} en la diapositiva {slide} (notas).
+	Match {n} of {total} on slide {slide}.	Coincidencia {n} de {total} en la diapositiva {slide}.
+	Material	Material
+	Math	Matemáticas
+	Matrix	Matriz
+	Meadow	Pradera
+	Measurement units	Unidades de medida
+	Media	Multimedia
+	Media Info	Información del medio
+	Mirror type	Tipo de reflejo
+	Miter	Inglete
+	Motion Paths	Trayectorias de movimiento
+	Mouse Click	Clic del ratón
+	Mouse Over	Al pasar el ratón
+	Move Insertion Point	Mover punto de inserción
+	Multiple	Múltiple
+	Mute	Silenciar
+	Narrow	Estrecho
+	Nederlands	Neerlandés
+	New Presentation	Nueva presentación
+	New Window needs a slide	Una nueva ventana necesita una diapositiva
+	New Window needs an open presentation	Una nueva ventana necesita una presentación abierta
+	Next Comment	Comentario siguiente
+	Next Slide	Diapositiva siguiente
+	Next Window	Ventana siguiente
+	Next ▶	Siguiente ▶
+	No Border	Sin borde
+	No Fill	Sin relleno
+	No Outline	Sin contorno
+	No Reflection	Sin reflejo
+	No Shadow	Sin sombra
+	No Soft Edges	Sin bordes suaves
+	No Transform	Sin transformación
+	No fill	Sin relleno
+	No line	Sin línea
+	No recent presentations match “{query}”.	Ninguna presentación reciente coincide con «{query}».
+	No themes or templates match “{query}”.	Ningún tema ni plantilla coincide con «{query}».
+	Nocturne	Nocturno
+	Norsk bokmål	Noruego (bokmål)
+	Notes Pages	Páginas de notas
+	Numbered	Numerada
+	Offset X	Desplazamiento X
+	Offset Y	Desplazamiento Y
+	Offset bottom	Desplazamiento inferior
+	Offset left	Desplazamiento izquierda
+	Offset right	Desplazamiento derecha
+	Offset top	Desplazamiento superior
+	On Click	Al hacer clic
+	On Click Of	Al hacer clic en
+	Open Arrow	Flecha abierta
+	Open Data	Abrir datos
+	Open Recovered Presentations	Abrir presentaciones recuperadas
+	Open from	Abrir desde
+	Opened presentation	Presentación abierta
+	Opened the presentation as a PDF to print	Presentación abierta como PDF para imprimir
+	Opens in PowerPoint and other presentation apps	Se abre en PowerPoint y en otras aplicaciones de presentación
+	Out	Salida
+	Outer	Exterior
+	Outline (*.txt)	Esquema (*.txt)
+	Outline (.txt)	Esquema (.txt)
+	Outside Borders	Bordes exteriores
+	Oval ends	Extremos ovalados
+	PDF (*.pdf)	PDF (*.pdf)
+	PDF document (.pdf)	Documento PDF (.pdf)
+	PNG Picture (*.png)	Imagen PNG (*.png)
+	PNG Pictures, all slides (*.png)	Imágenes PNG, todas las diapositivas (*.png)
+	PNG images (all slides)	Imágenes PNG (todas las diapositivas)
+	PNG images (current slide)	Imágenes PNG (diapositiva actual)
+	Page Number	Número de página
+	PageDown	RePág
+	PageUp	AvPág
+	Pane	Panel
+	Pass pictures to insert.photoAlbum	Pasar imágenes a insert.photoAlbum
+	Paste with Ctrl+V (⌘V on a Mac): the browser did not let the editor read the clipboard.	Pegue con Ctrl+V (⌘V en Mac): el navegador no permitió al editor leer el portapapeles.
+	Pasted image.png	Imagen pegada.png
+	Pattern fill	Relleno con trama
+	Pen Color	Color del lápiz
+	Pen Style	Estilo de lápiz
+	Pen Weight	Grosor del lápiz
+	Pencil Grayscale	Lápiz (escala de grises)
+	Pens	Plumas
+	Picture (PNG)	Imagen (PNG)
+	Picture Style Gallery	Galería de estilos de imagen
+	Picture or texture fill	Relleno con imagen o textura
+	Picture with Caption	Imagen con título
+	Plan\nBuild\nLaunch	Planificar\nCrear\nLanzar
+	Play from Current Slide	Reproducir desde la diapositiva actual
+	Play from Start	Reproducir desde el principio
+	Play the shape's media	Reproducir el contenido multimedia de la forma
+	Play this slide's transition	Reproducir la transición de esta diapositiva
+	Play/Pause	Reproducir/Pausar
+	Play/Pause GIF	Reproducir/Pausar GIF
+	Polski	Polaco
+	Portrait Orientation	Orientación vertical
+	Português (Brasil)	Portugués (Brasil)
+	Português (Portugal)	Portugués (Portugal)
+	PowerPoint Presentation (*.pptx)	Presentación de PowerPoint (*.pptx)
+	PowerPoint Presentation (.pptx)	Presentación de PowerPoint (.pptx)
+	Presentation	Presentación
+	Presented by a speaker (full screen)	Presentada por un orador (pantalla completa)
+	Previewing animations	Vista previa de animaciones en curso
+	Previous Comment	Comentario anterior
+	Previous Slide	Diapositiva anterior
+	Print All Slides	Imprimir todas las diapositivas
+	Print Current Slide	Imprimir diapositiva actual
+	Process	Proceso
+	Recolor Gallery	Galería de recoloreado
+	Recovered Presentations	Presentaciones recuperadas
+	Red Pen	Bolígrafo rojo
+	Rehearse Timings	Ensayar intervalos
+	Relationship	Relación
+	Remove Less (tighter)	Quitar menos (más ajustado)
+	Remove More (looser)	Quitar más (menos ajustado)
+	Render Slide	Representar diapositiva
+	Replaced “{font}” with “{replacement}”.	Fuente «{font}» reemplazada por «{replacement}».
+	Replacements	Reemplazos
+	Reset Crop	Restablecer recorte
+	Resize shape to fit text	Ajustar forma al texto
+	Reuse Slides (Keep Source Formatting)…	Reutilizar diapositivas (conservar formato de origen)…
+	Revisions	Revisiones
+	Right Border	Borde derecho
+	Rotate all text 270°	Girar todo el texto 270°
+	Rotate all text 90°	Girar todo el texto 90°
+	Round	Redondo
+	Round Dot	Punto redondo
+	Rounded	Redondeado
+	Run program:	Ejecutar programa:
+	Sample deck: Northern Lights	Presentación de ejemplo: Aurora boreal
+	Saturation {pct}%	Saturación {pct}%
+	Save AutoRecover Information	Guardar información de autorrecuperación
+	Save to Data	Guardar en datos
+	Save to the page that hosts the editor	Guardar en la página que aloja el editor
+	Saved to the page that hosts the editor, under the name and in the format of the page's file.	Se guarda en la página que aloja el editor, con el nombre y el formato del archivo de la página.
+	Saved {name}	{name} guardado
+	Scale X	Escala X
+	Scale Y	Escala Y
+	Search commands	Buscar comandos
+	Seconds	Segundos
+	Section Header	Encabezado de sección
+	Seek	Buscar posición
+	Select All Text	Seleccionar todo el texto
+	Select Cells	Seleccionar celdas
+	Select Paragraph	Seleccionar párrafo
+	Select Slides	Seleccionar diapositivas
+	Select Text	Seleccionar texto
+	Select Word	Seleccionar palabra
+	Select a Diagram graphic to edit its text.	Seleccione un gráfico de diagrama para editar su texto.
+	Select a picture to rotate it or change brightness and contrast	Seleccione una imagen para girarla o cambiar su brillo y contraste
+	Selected text	Texto seleccionado
+	Selection Pane	Panel de selección
+	Sentence case.	Mayúscula inicial de oración.
+	Shape Gallery	Galería de formas
+	Shape Styles	Estilos de forma
+	Shift+F7	Shift+F7
+	Shift+F9	Shift+F9
+	Show Comments	Mostrar comentarios
+	Show Slide	Mostrar diapositiva
+	Shrink text on overflow	Reducir texto al desbordarse
+	Simple, white	Sencillo, blanco
+	Size & Properties	Tamaño y propiedades
+	Size (% of text)	Tamaño (% del texto)
+	Slate	Pizarra
+	Slide	Diapositiva
+	Slide Image	Imagen de diapositiva
+	Slide timings recorded.	Tiempos de diapositiva registrados.
+	Slide {n}: {issue}	Diapositiva {n}: {issue}
+	Slide {n}: {issue} — {name}	Diapositiva {n}: {issue} — {name}
+	Slides per Handout Page	Diapositivas por página de documento
+	Slides: choose a range from 1 to {n}	Diapositivas: elija un intervalo de 1 a {n}
+	Slide…	Diapositiva…
+	Smaller PDF (150 DPI)	PDF más pequeño (150 PPP)
+	Smooth Point	Punto suave
+	Solid	Continua
+	Solid fill	Relleno sólido
+	Solid line	Línea continua
+	Sound	Sonido
+	Source on GitHub	Código fuente en GitHub
+	Space	Espacio
+	Specify the company	Especifique la empresa
+	Specify the subject	Especifique el asunto
+	Spelling Dictionary	Diccionario ortográfico
+	Square Dot	Punto cuadrado
+	Srpski (latinica)	Serbio (latino)
+	Standard (4:3)	Estándar (4:3)
+	Start	Inicio
+	Start After Previous	Iniciar después de anterior
+	Start On Click	Iniciar al hacer clic
+	Start With Previous	Iniciar con anterior
+	Start at	Empezar en
+	Start from Beginning	Iniciar desde el principio
+	Starter Templates	Plantillas iniciales
+	Stealth	Sigilo
+	Stealth end	Extremo sigiloso
+	Stop Editing Text	Dejar de editar texto
+	Straight Point	Punto recto
+	Style {n}	Estilo {n}
+	Subtle	Sutil
+	Suomi	Finlandés
+	Svenska	Sueco
+	Swedish	Sueco
+	Tags	Etiquetas
+	Text Options	Opciones de texto
+	Text Pane	Panel de texto
+	Text boxes have no picture options	Los cuadros de texto no tienen opciones de imagen
+	That file is empty	Ese archivo está vacío
+	The Eyedropper takes colours from a slide	El cuentagotas toma colores de una diapositiva
+	The current slide as a compressed picture	La diapositiva actual como imagen comprimida
+	The current slide as a picture	La diapositiva actual como imagen
+	The file picker did not return an open file	El selector de archivos no devolvió ningún archivo abierto
+	The file was not saved	El archivo no se guardó
+	The page that hosts the editor gives it the presentation to edit.	La página que aloja el editor le entrega la presentación para editar.
+	The picture list is invalid	La lista de imágenes no es válida
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	La presentación cambió mientras Reemplazar fuente estaba abierto. Cierre el cuadro de diálogo y vuelva a abrirlo.
+	The slide titles and bullet text as plain text	Los títulos de las diapositivas y el texto con viñetas como texto sin formato
+	Theme Gallery	Galería de temas
+	There are no unsaved changes.	No hay cambios sin guardar.
+	There are no unsaved presentations to recover	No hay presentaciones no guardadas que recuperar
+	Thesaurus	Sinónimos
+	Thick Thin	Gruesa fina
+	Thin Thick	Fina gruesa
+	This presentation has never been saved.	Esta presentación nunca se ha guardado.
+	This presentation has no custom shows.	Esta presentación no tiene presentaciones personalizadas.
+	This presentation has unsaved changes. Revert goes back to the saved file.	Esta presentación tiene cambios sin guardar. Revertir vuelve al archivo guardado.
+	This presentation is open for reading only: you can't change it.	Esta presentación está abierta solo para lectura: no puede modificarla.
+	This presentation is opened from the page that hosts the editor.	Esta presentación se abre desde la página que aloja el editor.
+	This slide has no animations	Esta diapositiva no tiene animaciones
+	Tight	Juntos
+	Timing bar {n}	Barra de temporización {n}
+	Title Only	Solo título
+	Title Slide	Diapositiva de título
+	Title and Content	Título y contenido
+	Title and Vertical Text	Título y texto vertical
+	Top Border	Borde superior
+	Top Left Corner	Esquina superior izquierda
+	Top bevel	Bisel superior
+	Top left	Superior izquierda
+	Top right	Superior derecha
+	Transition Gallery	Galería de transiciones
+	Triple	Triple
+	Two Content	Dos contenidos
+	Türkçe	Turco
+	URL…	URL…
+	Use Destination Theme	Usar tema de destino
+	Variant Gallery	Galería de variantes
+	Vertical Title and Text	Título vertical y texto
+	Very Loose	Muy separados
+	Very Tight	Muy juntos
+	Very loose	Muy separadas
+	Very tight	Muy juntas
+	Whole presentation	Toda la presentación
+	Whoosh	Whoosh
+	Wide	Ancho
+	Width (in):	Ancho (en pulgadas):
+	With Previous	Con anterior
+	X Rotation	Rotación X
+	Y Rotation	Rotación Y
+	Your name (comments)	Su nombre (comentarios)
+	Z Rotation	Rotación Z
+	Zoom on	Zoom activado
+	Zoom…	Zoom…
+	[No Sound]	[Sin sonido]
+	[Stop Previous Sound]	[Detener sonido anterior]
+	center	centro
+	{a} and {b}	{a} y {b}
+	{a}, {b} and {c}	{a}, {b} y {c}
+	{name} (opened presentation)	{name} (presentación abierta)
+	Čeština	Checo
+	Ελληνικά	Griego
+	Беларуская	Bielorruso
+	Русский	Ruso
+	Српски (ћирилица)	Serbio (cirílico)
+	Українська	Ucraniano
+	עברית	Hebreo
+	العربية	Árabe
+	“{font}” isn't used explicitly.	La fuente «{font}» no se usa explícitamente.
+	◀ Previous	◀ Anterior
+	中文(中国)	Chino (China)
+	日本語	Japonés
+	한국어	Coreano
+	DeckCraft can't save {original} in its file type; choose a name to save a copy as .{ext}	DeckCraft no puede guardar {original} en su tipo de archivo; elija un nombre para guardar una copia como .{ext}

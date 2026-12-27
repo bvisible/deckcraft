@@ -14,30 +14,25 @@ name = "deckcraft-web"
 path = "src/main.rs"
 
 [dependencies]
+craft = { workspace = true, features = ["ui", "automation", "window", "settings", "font-catalog"] }
 deckcraft-engine = { workspace = true }
 deckcraft-ui-egui = { workspace = true }
-# The page command API (storytold/craft-libs#413): window.deckcraft over the control channel.
-craft-web-api = { git = "https://github.com/storytold/craft-libs", rev = "8fa4db64a9bb943520259ea95331a303ba788f21", version = "0.1.0" }
-# The host messages (storytold/craft-libs): one contract and one bridge for the web builds.
-craft-web-host = { git = "https://github.com/storytold/craft-libs", rev = "8fa4db64a9bb943520259ea95331a303ba788f21", version = "0.1.0" }
-# //// Neoffice — not used by this fork: the host bridge is ours (src/host.rs), which keeps `deckcraft:saved` and the PowerPoint save.
-# Left in place so that this file stays upstream's; drop the dependency here if a merge has to touch this line.
 egui = { workspace = true }
 log = { workspace = true }
 serde_json = { workspace = true }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+craft = { workspace = true, features = ["web-api", "web-host", "platform-browser"] }
 # `wgpu` pulls egui-wgpu's defaults: WebGPU plus the WebGL2 fallback.
 eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit"] }
-rfd = { workspace = true }
 wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
-# //// Neoffice — MessageEvent and UrlSearchParams are for the host bridge (src/host.rs); Headers, Request, RequestInit,
-# RequestCredentials and Response are for the Nora pane's `fetch` (src/web/nora.rs).
-# //// Neoffice — Event and EventTarget are upstream's own (v0.15, the Presenter View window, src/presenter.rs).
-# //// Neoffice — HtmlIFrameElement is for the print dialog Nora opens on the presentation's PDF
-# (src/web.rs, `print_pdf`).
-# //// Neoffice — Clipboard, ClipboardItem and Navigator are for the ribbon and menu Paste's read of the clipboard
-# (src/web.rs, `read_clipboard`).
-web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "HtmlAnchorElement", "HtmlIFrameElement", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "MessageEvent", "Event", "EventTarget", "UrlSearchParams", "Headers", "Request", "RequestInit", "RequestCredentials", "Response", "Clipboard", "ClipboardItem", "Navigator"] }
+# //// Neoffice — MessageEvent is for the host bridge (src/host.rs); Headers, Request, RequestInit, RequestCredentials and Response
+# are for the Nora pane's `fetch` (src/web/nora.rs); HtmlElement, HtmlIFrameElement, Blob, BlobPropertyBag, Url, CssStyleDeclaration and
+# EventTarget for the print dialog Nora opens on the presentation's PDF (src/web/print.rs); Clipboard, ClipboardItem and Navigator for
+# the ribbon and menu Paste's read of the clipboard (src/web/clipboard.rs).
+web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlCanvasElement", "Location", "UrlSearchParams", "MessageEvent", "Headers", "Request", "RequestInit", "RequestCredentials", "Response", "HtmlElement", "HtmlIFrameElement", "Blob", "BlobPropertyBag", "Url", "CssStyleDeclaration", "EventTarget", "Clipboard", "ClipboardItem", "Navigator"] }
+
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+wasm-bindgen-test = "0.3"

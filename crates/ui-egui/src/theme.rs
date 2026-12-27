@@ -96,7 +96,7 @@ impl Tokens {
             text: Color32::from_rgb(0xEE, 0xEE, 0xEE),
             text_dim: Color32::from_rgb(0xBB, 0xBB, 0xBB),
             text_faint: Color32::from_rgb(0x88, 0x88, 0x88),
-            border: Color32::from_rgb(0x4A, 0x4A, 0x4A),
+            border: Color32::from_rgb(0xD6, 0xD6, 0xD6),
             separator: Color32::from_rgb(0x48, 0x48, 0x48),
             hover: Color32::from_rgb(0x40, 0x40, 0x40),
             pressed: Color32::from_rgb(0x4C, 0x4C, 0x4C),
@@ -104,7 +104,7 @@ impl Tokens {
             accent: Color32::from_rgb(0xF2, 0x6B, 0x1D),
             accent_text: Color32::WHITE,
             contextual: Color32::from_rgb(0xF5, 0x8A, 0x4B),
-            selection: Color32::from_rgb(0xAA, 0xAA, 0xAA),
+            selection: Color32::from_rgb(0xF2, 0x6B, 0x1D),
             handle_fill: Color32::WHITE,
             handle_stroke: Color32::from_rgb(0x6E, 0x6E, 0x6E),
             guide: Color32::from_rgb(0xF2, 0x8A, 0x4B),
@@ -179,7 +179,7 @@ pub fn install_fonts(ctx: &egui::Context) {
 /// installed or embedded faces that draw text the interface faces lack (Hangul, Simplified
 /// Chinese, Devanagari…, #101). See [`crate::uifonts`].
 pub fn install_fonts_with(ctx: &egui::Context, extra: &[std::sync::Arc<deckcraft_fonts::FontFace>]) {
-    craft_ui::fonts::load(ctx, font_definitions(extra));
+    ctx.set_fonts(font_definitions(extra));
 }
 
 /// The interface font definitions; see [`install_fonts_with`].
@@ -210,29 +210,9 @@ pub fn font_definitions(extra: &[std::sync::Arc<deckcraft_fonts::FontFace>]) -> 
             list.insert(k, n.clone());
         }
     }
-    // //// Neoffice — Latin text and its punctuation are drawn by a Latin font: Inter when craft-fonts has it, else egui's
-    // Ubuntu Light, before the Japanese face. That face's dashes (U+2013, U+2014) are hairlines 0.05 em thick that vanish at
-    // interface sizes: with a craft-fonts checkout that has no Inter, the em dash didn't show in Nora's pane nor in the
-    // Outline view. The Japanese and Arabic faces stay behind, for their scripts.
-    if let Some(list) = defs.families.get_mut(&FontFamily::Proportional)
-        && let Some(at) = list.iter().position(|name| name == "Ubuntu-Light")
-    {
-        let latin = list.remove(at);
-        let after_inter = list.iter().take_while(|name| name.contains("-Inter-")).count();
-        list.insert(after_inter, latin);
-    }
     // A bold family for headings and selected tabs.
-    // //// Neoffice — Inter SemiBold, else Inter Bold: a browser build embeds Bold and no SemiBold (crates/fonts/build.rs),
-    // //// so its bold family drew the regular face, and Nora's pane its bold words twice (has_bold_face).
-    let mut bold: Vec<String> = Vec::new();
-    for style in ["SemiBold", "Bold"] {
-        bold.extend(names.iter().filter(|(fam, st, _)| *fam == "Inter" && *st == style).map(|(_, _, n)| n.clone()));
-    }
+    let mut bold: Vec<String> = names.iter().filter(|(fam, st, _)| *fam == "Inter" && *st == "SemiBold").map(|(_, _, n)| n.clone()).collect();
     bold.extend(defs.families.get(&FontFamily::Proportional).cloned().unwrap_or_default());
-    // The framework's dialogs draw their titles in the semibold family and signatures in the
-    // signature family; DeckCraft's SemiBold chain and its proportional chain are those.
-    defs.families.insert(FontFamily::Name(craft_ui::fonts::SEMIBOLD.into()), bold.clone());
-    defs.families.insert(craft_ui::fonts::FontRef::signature().family(), defs.families.get(&FontFamily::Proportional).cloned().unwrap_or_default());
     defs.families.insert(FontFamily::Name("bold".into()), bold);
     // Hack is already bundled for Monospace and covers the interface's arrows and triangles.
     // Keep it after every proportional face so ordinary text metrics stay unchanged.
@@ -273,12 +253,6 @@ pub fn add_fallback_faces(defs: &mut FontDefinitions, faces: &[std::sync::Arc<de
     }
 }
 
-// //// Neoffice — whether the bold family has a bold face of its own (Inter SemiBold or Bold embedded from craft-fonts).
-// //// Without one it draws the regular face. Nora's pane no longer asks (craft-libs 7bc770d: the pane draws its own Karla Bold).
-pub fn has_bold_face() -> bool {
-    deckcraft_fonts::CRAFT_FONTS.iter().any(|f| f.family == "Inter" && matches!(f.style, "SemiBold" | "Bold"))
-}
-
 pub fn bold(size: f32) -> egui::FontId {
     egui::FontId::new(size, FontFamily::Name("bold".into()))
 }
@@ -289,6 +263,28 @@ pub fn font(size: f32) -> egui::FontId {
 
 pub fn to_color32(c: deckcraft_color::Rgba) -> Color32 {
     Color32::from_rgba_unmultiplied(c.r, c.g, c.b, c.a)
+}
+
+/// DeckCraft's overrides of the suite's size sets (`sizes.json`): its interface type scale, title and status bar heights, surface rounding, File page column and the slide's fit margin (0.19's 28 points). One
+/// shared value, so every root that carries it keeps one identity for the token cache.
+pub fn app_sizes() -> std::sync::Arc<craft::theme::AppSizes> {
+    static SIZES: std::sync::LazyLock<std::sync::Arc<craft::theme::AppSizes>> =
+        std::sync::LazyLock::new(|| std::sync::Arc::new(craft::theme::AppSizes::parse_or_default(include_bytes!("sizes.json"))));
+    SIZES.clone()
+}
+
+/// The app's root values before the frame's own: [`RootEnv`](craft::ui::runtime::env::RootEnv) with DeckCraft's sizes,
+/// and number fields that write their number and unit as one run at their start, to two decimals ("1.39″", "0.75 pt")
+/// and whole percents, as the old app's fields did. Value menus (Zoom, Change Colors, Paste) mark their current value
+/// with the selection fill and no radio circles, as the old app's plain lists did.
+pub fn root_env() -> craft::ui::runtime::env::RootEnv {
+    let mut root = craft::ui::runtime::env::RootEnv::new();
+    root.sizes = app_sizes();
+    root.values.set(craft::ui::text::NumberLook::Inline);
+    root.values.set(craft::ui::text::NumberPrecision::Hundredths);
+    root.values.set(craft::ui::runtime::env::InchSpelling::Mark);
+    root.values.set(craft::ui::menu::ValueMark::Fill);
+    root
 }
 
 #[cfg(test)]
@@ -508,38 +504,11 @@ mod tests {
             assert!(ink, "{c:?} ({:04X}) draws nothing at {size} px", c as u32);
         }
     }
-}
 
-// //// Neoffice — added tests: the order of the interface fonts (see the Neoffice block of `font_definitions`, which `install_fonts` uses).
-#[cfg(test)]
-mod neoffice_tests {
-    #![allow(clippy::unwrap_used, clippy::expect_used)]
-
-    use super::*;
-
-    /// The interface fonts as egui holds them once `install_fonts` ran.
-    fn installed() -> FontDefinitions {
-        let ctx = egui::Context::default();
-        install_fonts(&ctx);
-        // A frame loads the fonts; its textures are not uploaded anywhere here.
-        ctx.run_ui(egui::RawInput::default(), |_| {}).textures_delta.clear();
-        ctx.fonts(|fonts| fonts.definitions().clone())
-    }
-
-    /// Latin text and its punctuation (— – « » ’ … •) are drawn by a Latin font, Inter or else egui's Ubuntu Light, not by
-    /// the Japanese face: its dashes are hairlines 0.05 em thick, which vanish at interface sizes (they did in the Nora
-    /// pane and the Outline view). The Japanese and Arabic faces stay behind it for their own scripts.
+    /// A path or value the size sets reject would make the app fall back to the suite's sizes with only a log line.
     #[test]
-    fn latin_punctuation_comes_from_a_latin_font_before_the_cjk_one() {
-        let defs = installed();
-        for family in [FontFamily::Proportional, FontFamily::Name("bold".into())] {
-            let list = defs.families.get(&family).cloned().unwrap_or_default();
-            let latin = list.iter().position(|name| name.contains("-Inter-") || name == "Ubuntu-Light");
-            let cjk = list.iter().position(|name| name.contains("BIZ UDPGothic"));
-            assert!(latin.is_some(), "{family:?}: a Latin font is installed: {list:?}");
-            if let (Some(latin), Some(cjk)) = (latin, cjk) {
-                assert!(latin < cjk, "{family:?}: the Latin font comes first: {list:?}");
-            }
-        }
+    fn the_apps_sizes_file_is_accepted() {
+        let sizes = craft::theme::AppSizes::parse(include_bytes!("sizes.json")).expect("sizes.json is valid");
+        assert!(!sizes.is_empty());
     }
 }

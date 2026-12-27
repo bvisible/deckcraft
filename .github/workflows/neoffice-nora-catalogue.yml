@@ -93,7 +93,7 @@ jobs:
                       .map(|c| serde_json::json!({"id": c.id, "journal": c.journal, "undoable": c.undoable, "refused": refused(c.id), "ui": false}))
                       .collect();
                   // The app's own commands (views, the slide show, the dialogs): not in the engine's list.
-                  rows.extend(crate::UI_COMMANDS.iter().map(|c| serde_json::json!({"id": c.0, "journal": false, "undoable": false, "refused": refused(c.0), "ui": true})));
+                  rows.extend(crate::app::catalog::UI_COMMANDS.iter().map(|c| serde_json::json!({"id": c.id, "journal": false, "undoable": false, "refused": refused(c.id), "ui": true})));
                   let out = std::env::var("NEOFFICE_CATALOGUE_OUT").unwrap_or_else(|_| panic!("NEOFFICE_CATALOGUE_OUT is not set"));
                   let text = serde_json::to_string_pretty(&rows).unwrap_or_else(|e| panic!("{e}"));
                   std::fs::write(&out, text).unwrap_or_else(|e| panic!("{out}: {e}"));

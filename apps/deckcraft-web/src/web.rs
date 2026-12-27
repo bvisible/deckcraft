@@ -1,19 +1,27 @@
-//! The browser shell: web `Services`, drag-and-drop, and the eframe web runner.
+//! The browser shell: platform services, the embedding page, and the eframe web runner.
 
-use deckcraft_engine::Session;
-use deckcraft_ui_egui::{Inbox, InboxEvent, InboxFile, Services, SlideApp};
-// //// Neoffice — the browser's read of the clipboard for the ribbon and menu Paste (read_clipboard).
-use deckcraft_ui_egui::browser_clipboard::{ClipboardInbox, ClipboardRead};
+use std::sync::Arc;
+
+use craft::automation::control::ControlChannel;
+use craft::host::target::ShellInfo;
+use craft::host::{AppInfo, Host, Wake};
+use craft::platform::browser_files::BrowserFiles;
+use craft::platform::open::{DroppedFile, FileIntake, IntakeSender};
+use craft::settings::Location;
+use craft::ui::runtime::InstallSpec;
+use craft::ui::runtime::env::SystemReader;
+use craft::web_host::link::role_token; // //// Neoffice — upstream: and `Mode`, of the bridge we replace (host.rs).
+use craft::window::policy::Frame;
+use craft::window::system::SystemWindows;
+use deckcraft_ui_egui::{Platform, SlideApp};
 use wasm_bindgen::JsCast as _;
-// //// Neoffice — the bridge to the page that frames the editor (`?host=parent`).
-use crate::host;
-// //// Neoffice — added module: the Nora pane's connection (a `fetch` with the page's own session, or the host's own call).
-mod nora;
 
-const PRESENTATION_EXTS: &[&str] = &["deckcraft", "pptx", "potx", "ppsx", "ppt", "pot", "pps", "txt", "md"];
-const PICTURE_EXTS: &[&str] = &["png", "jpg", "jpeg", "gif", "webp", "bmp", "tif", "tiff"];
-const AUDIO_EXTS: &[&str] = &["wav", "mp3", "m4a", "aac", "flac", "ogg", "opus", "aif", "aiff"];
-const VIDEO_EXTS: &[&str] = &["mp4", "m4v", "mov", "webm"];
+// //// Neoffice — added modules: the read of the clipboard, the Nora pane's connection (a `fetch` with the page's own session, or the
+// host's own call) and the print dialog on a PDF.
+mod clipboard;
+mod nora;
+mod print;
+
 const CANVAS_ID: &str = "deckcraft_canvas";
 const LOADING_ID: &str = "deckcraft_loading";
 
@@ -22,12 +30,11 @@ const LOADING_ID: &str = "deckcraft_loading";
 pub fn start() {
     eframe::WebLogger::init(log::LevelFilter::Info).ok();
     // //// Neoffice — the interface's language: the one the page names (`?lang=`, else `?locale=`, which the Drive of the
-    // Suite sets to the person's), before anything is drawn; without one, the browser's (`neoffice_i18n`).
-    if let Some(tag) = param("lang").or_else(|| param("locale")) {
-        deckcraft_ui_egui::neoffice_i18n::set_page_language(&tag);
+    // Suite sets to the person's), before anything is drawn; without one, the browser's.
+    if let Some(tag) = named_param("lang").or_else(|| named_param("locale")) {
+        deckcraft_ui_egui::i18n::set_page_language([tag.as_str()]);
     }
-    // //// Neoffice — the prompts of empty placeholders ("Click to add title"…) in that language too: the renderer draws them.
-    deckcraft_ui_egui::neoffice_i18n::install_prompt_words();
+    craft::font_catalog::app::start(craft::font_catalog::app::AppFonts { store_poll: None, ..Default::default() });
     wasm_bindgen_futures::spawn_local(async {
         let Some(document) = web_sys::window().and_then(|w| w.document()) else {
             log::error!("no document");
@@ -37,20 +44,26 @@ pub fn start() {
             log::error!("missing <canvas id=\"{CANVAS_ID}\">");
             return;
         };
-        // //// Neoffice — the Presenter View window is this same address with a token in its hash (`presenter::token`, upstream's
-        // popup of v0.15): it is never the framed page, so it gets neither the bridge to the page nor Nora's pane (below).
-        let presenter_popup = crate::presenter::token().is_some();
+        // //// Neoffice — a same-origin page that frames the editor and asks for the bridge (`?host=parent`) sends it the presentation
+        // to edit and takes what it saves (host.rs, ours: upstream's shared bridge, and its `data-host="page"`, are not used). The
+        // presenter popup is never the framed page: it gets neither the bridge nor Nora's pane.
+        let hash = web_sys::window().and_then(|window| window.location().hash().ok()).unwrap_or_default();
+        let hosted = role_token(&hash).is_none();
+        // //// Neoffice — see above.
+        let bridge = if hosted { crate::host::Bridge::requested() } else { None };
+        if hosted && bridge.is_none() && query_param("host").as_deref() == Some("parent") {
+            log::warn!("?host=parent needs a framing page on the same origin; saves download instead");
+        }
+        // //// Neoffice — our bridge is always the framing page's (`?host=parent`).
+        let presenter_disabled = bridge.is_some() && query_param("presenter").as_deref() == Some("false");
+        let app_bridge = bridge.clone();
+        let hide_about_community_link = query_flag("embedded");
         let mut options = eframe::WebOptions::default();
-        // //// Neoffice — the address's flags are read by name (`has_param`), not found anywhere in its text.
-        if has_param("webgl")
+        if query_has("webgl")
             && let eframe::egui_wgpu::WgpuSetup::CreateNew(create) = &mut options.wgpu_options.wgpu_setup
         {
             create.instance_descriptor.backends = eframe::wgpu::Backends::GL;
         }
-        // //// Neoffice — a page that frames the editor and asks for the bridge (`?host=parent`) sends it the
-        // presentation to edit and takes what it saves. Upstream's own bridge (`craft-web-host`, v0.16) is not used: see `host.rs`.
-        let bridge = if presenter_popup { None } else { host::Bridge::requested() };
-        let app_bridge = bridge.clone();
         let result = eframe::WebRunner::new()
             .start(
                 canvas,
@@ -59,85 +72,128 @@ pub fn start() {
                     if let Some(rs) = &cc.wgpu_render_state {
                         log::info!("deckcraft-web {}: wgpu backend {:?}", env!("CARGO_PKG_VERSION"), rs.adapter.get_info().backend);
                     }
-                    deckcraft_ui_egui::install_ime_pass_hooks(&cc.egui_ctx);
-                    // The presenter popup draws DeckCraft's presenter view only, with no framework component, so
-                    // it runs without the framework runtime.
-                    if let Some(token) = crate::presenter::token() {
-                        let presenter = crate::presenter::Popup::new(token, cc.egui_ctx.clone()).map_err(std::io::Error::other)?;
+                    let shell_info = ShellInfo::default();
+                    let repaint = cc.egui_ctx.clone();
+                    let install = InstallSpec::new(shell_info, Arc::new(SystemWindows))
+                        .system(SystemReader::start(move || repaint.request_repaint()))
+                        .app_id(deckcraft_ui_egui::os_window::app_id());
+                    if role_token(&hash).is_some() {
+                        let presenter = crate::presenter::PopupApp::new(&cc.egui_ctx, install).map_err(std::io::Error::other)?;
                         return Ok(Box::new(presenter) as Box<dyn eframe::App>);
                     }
-                    deckcraft_ui_egui::framework::install_headless(&cc.egui_ctx);
-                    let inbox: Inbox = Inbox::default();
-                    let mut services = services(inbox.clone(), cc.egui_ctx.clone());
-                    // //// Neoffice — the hosting page gets the saves and the exports, and sends the files.
-                    if let Some(bridge) = &app_bridge {
-                        bridge.connect(&mut services, cc.egui_ctx.clone());
-                    }
-                    // //// Neoffice — a page that asks for Nora (`?nora`) gets the pane, connected with the page's own
-                    // session (another origin only as `nora::requested` allows). The browser build keeps no setting, so the
-                    // host opens it. A host that makes the calls itself (`deckcraftNoraCall`, Neodesk) turns it on the same way.
+                    let wake = cc.egui_ctx.clone();
+                    let files = BrowserFiles::new(move || wake.request_repaint());
+                    // //// Neoffice — the hosting page gets the saves and the exports, answers them, and sends the files (host.rs).
+                    let files: Arc<dyn craft::host::Files> = match &app_bridge {
+                        Some(bridge) => bridge.connect(files, cc.egui_ctx.clone()),
+                        None => Arc::new(files),
+                    };
+                    // //// Neoffice — a page that asks for Nora (`?nora`) gets the pane, connected with the page's own session (another
+                    // origin only as `nora::requested` allows). A host that makes the calls itself (`deckcraftNoraCall`, Neodesk)
+                    // turns it on the same way.
                     let nora = nora::requested().or_else(|| nora::offered().then(String::new));
+                    let host = Host::builder(AppInfo { id: "deckcraft", name: "DeckCraft", version: env!("CARGO_PKG_VERSION") })
+                        .files(files) // //// Neoffice — see `files` above.
+                        .i18n(deckcraft_ui_egui::i18n::host_i18n())
+                        .build();
+                    let wake = cc.egui_ctx.clone();
+                    let (intake, drops) = FileIntake::new(Wake::new(move || wake.request_repaint()));
+                    let platform = Platform {
+                        install,
+                        host,
+                        settings: Location::Memory,
+                        intake: Some(intake),
+                        audio_out: None,
+                        // //// Neoffice — upstream's page API (`window.deckcraft`) is a control channel over the whole app: it can open a
+                        // presentation, press keys, answer dialogs, quit. A page that hosts the editor (or connects Nora) has the bridge
+                        // and its own rules for what the editor may do, so the API is not installed there (and the editor refuses control
+                        // requests while a page hosts it: `control::handle`). Without a host, as upstream has it.
+                        control: crate::host::page_api_allowed(app_bridge.is_some(), nora.is_some())
+                            .then(|| ControlChannel::new(crate::api::install(cc.egui_ctx.clone()))),
+                        frame: Frame::Native,
+                        at_exit: None,
+                    };
+                    let mut app = SlideApp::new(&cc.egui_ctx, platform).map_err(|error| std::io::Error::other(error.to_string()))?;
+                    // //// Neoffice — our bridge listens once it is connected (`connect` above): upstream's `bridge.listen` is not called here.
+                    app.services.presenter = if presenter_disabled {
+                        app.disable_presenter_view();
+                        None
+                    } else {
+                        crate::presenter::opener(&cc.egui_ctx)
+                    };
+                    // //// Neoffice — the Paste of the ribbon and the menus reads the system clipboard, Nora's print opens the browser's
+                    // dialog, and her pane is connected when the page asked for it.
+                    let clipboard_ctx = cc.egui_ctx.clone();
+                    app.services.read_clipboard_async = Some(Box::new(move |inbox| clipboard::read_clipboard(inbox, clipboard_ctx.clone())));
+                    app.services.print = Some(Box::new(print::print_pdf));
                     if let Some(origin) = &nora {
-                        nora::connect(&mut services, origin.clone(), cc.egui_ctx.clone());
+                        nora::connect(&mut app.services, origin.clone(), cc.egui_ctx.clone());
                     }
-                    let mut app = SlideApp::new(Session::new(), services);
-                    // //// Neoffice — a hosting page sends the presentation to edit: until it does the editor
-                    // starts on a blank one (what `?blank` opens), not on the sample deck. The flags are read by name.
-                    if !has_param("blank") && app_bridge.is_none() {
+                    if hide_about_community_link {
+                        app.hide_about_community_link();
+                    }
+                    // In host mode the parent sends the presentation to edit; no sample meanwhile.
+                    if app_bridge.is_some() {
+                        if let Err(e) = app.start_for_host() {
+                            log::error!("new presentation: {e}");
+                        }
+                        // //// Neoffice — from here on the page opens the presentations (`Services::host_owns_documents`); the empty one
+                        // above is the editor's own start.
+                        app.services.host_owns_documents = true;
+                    } else if !query_has("blank") {
                         if let Err(e) = deckcraft_engine::sample::open_sample(&mut app.session) {
                             log::error!("sample deck: {e}");
                         }
                     } else if let Err(e) = app.run("file.new", serde_json::json!({})) {
                         log::error!("new presentation: {e}");
                     }
-                    // //// Neoffice — from here on the page that frames the editor opens the presentations
-                    // (`Services::host_owns_documents`); the blank one above is the editor's own start.
-                    if app_bridge.is_some() {
-                        app.services.host_owns_documents = true;
+                    if query_has("show") {
+                        app.start_show(0, false);
                     }
-                    // //// Neoffice — the hosting page learns the editor listens, and names the user who signs the comments.
-                    if let Some(bridge) = &app_bridge {
-                        if let Some(author) = host::Bridge::author() {
-                            app.session.prefs.author = author;
-                        }
-                        bridge.ready(&app);
+                    // //// Neoffice — the page names the user who signs the comments.
+                    if app_bridge.is_some()
+                        && let Some(author) = crate::host::Bridge::author()
+                    {
+                        app.session.prefs.author = author;
                     }
-                    // //// Neoffice — see `nora` above: the pane opens by itself when the page offers Nora, unless the person
-                    // closed it on an earlier visit (remembered in the browser, nora_pane::open_as_remembered).
+                    // //// Neoffice — the pane opens by itself when the page offers Nora, unless the person closed it on an earlier visit
+                    // (remembered in the browser, `nora_pane::open_as_remembered`): the browser build keeps no setting.
                     if nora.is_some()
                         && let Err(e) = deckcraft_ui_egui::nora_pane::open_as_remembered(&mut app)
                     {
-                        log::error!("the Nora pane could not be opened: {e}"); // //// Neoffice — see `nora` above.
+                        log::error!("the Nora pane could not be opened: {e}");
                     }
-                    // //// Neoffice — by name: `show` in a host name (`?nora=https://showroom…`) or in a name the page
-                    // passes (`?author=`) started the slide show over the editor and its Nora pane.
-                    if has_param("show") {
-                        app.start_show(0, false);
-                    }
-                    // //// Neoffice — upstream's page API (`window.deckcraft`, v0.17) is a control channel over the whole app: it can
-                    // open a presentation (`app.open`), press keys, answer dialogs, quit. A page that hosts the editor (or connects Nora)
-                    // has the bridge and its own rules for what the editor may do, so the API is not installed there (and the editor
-                    // refuses control requests while a page hosts it: `control::handle`). Without a host, as upstream has it.
-                    if host::page_api_allowed(app_bridge.is_some(), nora.is_some()) {
-                        crate::api::install(&mut app, cc.egui_ctx.clone());
-                    }
-                    // //// Neoffice — the shell keeps the bridge to the hosting page.
-                    Ok(Box::new(WebShell { app, inbox, bridge: app_bridge }))
+                    Ok(Box::new(WebShell { app, bridge: app_bridge, drops }))
                 }),
             )
             .await;
-        // //// Neoffice — a hosting page hears that the editor could not start (no WebGPU nor WebGL2, for example).
-        if let (Err(e), Some(bridge)) = (&result, &bridge) {
-            bridge.post_failed(&format!("{e:?}"));
+        // Ready only once the runner is up: starting can still fail after the app is made.
+        if let Some(bridge) = &bridge {
+            match &result {
+                Ok(()) => bridge.post_ready(),
+                Err(e) => bridge.post_failed(&format!("{e:?}")),
+            }
         }
         if let Some(el) = document.get_element_by_id(LOADING_ID) {
             match result {
                 Ok(()) => el.remove(),
-                // //// Neoffice — our builds show our product's name (NEOFFICE_PRODUCT_NAME), upstream's otherwise.
-                Err(e) => el.set_inner_html(&format!(
-                    "<p>{} failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>",
-                    deckcraft_ui_egui::brand::name()
-                )),
+                Err(e) => {
+                    el.set_text_content(None);
+                    for text in [
+                        format!("{} failed to start: {e:?}", deckcraft_ui_egui::brand::name()), /* //// Neoffice — our product's name. */
+                        "A browser with WebGPU or WebGL2 is required.".to_owned(),
+                    ] {
+                        match document.create_element("p") {
+                            Ok(paragraph) => {
+                                paragraph.set_text_content(Some(&text));
+                                if let Err(error) = el.append_child(&paragraph) {
+                                    log::error!("couldn't display startup failure: {error:?}");
+                                }
+                            }
+                            Err(error) => log::error!("couldn't display startup failure: {error:?}"),
+                        }
+                    }
+                }
             }
         }
     });
@@ -147,37 +203,53 @@ fn query() -> String {
     web_sys::window().and_then(|w| w.location().search().ok()).unwrap_or_default()
 }
 
-// //// Neoffice — added: whether the page's address has the parameter `name`, read by name with `URLSearchParams`
-// as `host.rs` reads its own, where a substring test of the address found `show` in `showroom`.
-fn has_param(name: &str) -> bool {
-    web_sys::UrlSearchParams::new_with_str(&query()).is_ok_and(|params| params.has(name))
+fn query_param(key: &str) -> Option<String> {
+    web_sys::UrlSearchParams::new_with_str(&query()).ok()?.get(key)
 }
 
-// //// Neoffice — added: the value of the address's parameter `name`, when it has a non-empty one.
-fn param(name: &str) -> Option<String> {
-    web_sys::UrlSearchParams::new_with_str(&query()).ok()?.get(name).map(|v| v.trim().to_string()).filter(|v| !v.is_empty())
+// //// Neoffice — added: the value of the address's parameter `key`, when it has a non-empty one.
+fn named_param(key: &str) -> Option<String> {
+    query_param(key).map(|value| value.trim().to_owned()).filter(|value| !value.is_empty())
 }
 
-/// Wraps the app to read dropped files asynchronously (browsers can't read them synchronously)
-/// and feed them through the inbox.
+/// Whether the URL has the flag `key` (`?show`, `&blank=1`). A whole parameter, never a substring:
+/// `?author=` is free text.
+fn query_has(key: &str) -> bool {
+    web_sys::UrlSearchParams::new_with_str(&query()).is_ok_and(|q| q.has(key))
+}
+
+/// PdfCraft-compatible flag: present values are enabled except exact `0` and lowercase `false`.
+fn query_flag(key: &str) -> bool {
+    query_flag_in(&query(), key)
+}
+
+fn query_flag_in(search: &str, key: &str) -> bool {
+    web_sys::UrlSearchParams::new_with_str(search).is_ok_and(|q| {
+        let first_value = q.has(key).then(|| q.get(key)).flatten();
+        crate::query_flag::first_value_enables(first_value.as_deref())
+    })
+}
+
+/// Opens the embedding page's files before app logic and reports dirtiness afterwards.
 struct WebShell {
     app: SlideApp,
-    inbox: Inbox,
-    // //// Neoffice — the bridge to the page that frames the editor, when it asked for one.
-    bridge: Option<host::Bridge>,
+    /// The parent page that keeps the files (`?host=parent`).
+    bridge: Option<crate::host::Bridge>,
+    /// Feeds the files dropped on the canvas into the app's intake once the browser has read them.
+    drops: IntakeSender,
 }
 
 impl eframe::App for WebShell {
     /// Delegate one eframe logic pass to the wrapped application, opening the files the parent
     /// page sent first and telling it about unsaved changes after.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        // //// Neoffice — what the hosting page refused to store shows before the frame is drawn.
         if let Some(bridge) = &self.bridge {
-            bridge.before_frame(&mut self.app);
+            bridge.before_pass(&mut self.app); // //// Neoffice — and what the page answered to the saves.
         }
         self.app.logic(ctx);
-        self.app.close_path(ctx);
-        // //// Neoffice — the hosting page hears about unsaved changes after the frame is drawn (`ui` below), not here.
+        if let Some(bridge) = &self.bridge {
+            bridge.after_pass(&self.app); // //// Neoffice — our bridge (host.rs).
+        }
         if self.app.show.is_none()
             && let Some(host) = self.app.services.presenter.as_mut()
         {
@@ -185,248 +257,143 @@ impl eframe::App for WebShell {
         }
     }
 
-    /// Consume browser drops with fresh input, capture the identity before the asynchronous read,
-    /// and deliver the id, name, and bytes through the inbox.
+    /// Delegate only this pass's input to the app's framework hooks. Browsers read dropped files
+    /// only asynchronously: this pass's drops are taken here and reach the app's intake, in drop
+    /// order, once read. A file that cannot be read arrives without bytes, which the app reports.
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
-        // Browsers cannot read dropped files synchronously. Consume this pass's drops here, with
-        // fresh input, and capture the document/slide before the asynchronous read finishes.
-        // //// Neoffice — a hosting page opens the presentations: one dropped on the editor would replace the one the
-        // page gave it, so it is not taken (a picture, a sound, a clip or an outline still is).
-        let hosted = self.app.services.host_owns_documents;
-        for f in std::mem::take(&mut raw.dropped_files) {
-            let id = self.app.begin_external_file("drop");
-            let inbox = self.inbox.clone();
-            let ctx = ctx.clone();
+        let dropped = std::mem::take(&mut raw.dropped_files);
+        if !dropped.is_empty() {
+            let drops = self.drops.clone();
             wasm_bindgen_futures::spawn_local(async move {
-                let name = f.path().file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "dropped".into());
-                // //// Neoffice — a presentation dropped on an editor whose page opens them (see above).
-                // The request begun above is cancelled, so nothing waits for it.
-                if hosted && deckcraft_ui_egui::opens_as_presentation(&name) {
-                    log::info!("{name} was dropped on an editor whose page opens the presentations: not taken");
-                    push_inbox(&inbox, InboxEvent::Cancelled { id });
-                    return;
+                let mut files = Vec::with_capacity(dropped.len());
+                for file in dropped {
+                    let name = file.path().file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+                    let bytes = match file.bytes_async().await {
+                        Ok(bytes) => Some(bytes.into()),
+                        Err(error) => {
+                            log::error!("couldn't read dropped file {name}: {error}");
+                            None
+                        }
+                    };
+                    files.push(DroppedFile { path: None, name, bytes });
                 }
-                match f.bytes_async().await {
-                    Ok(bytes) => {
-                        push_inbox(&inbox, InboxEvent::File(InboxFile { id, name, bytes }));
-                        ctx.request_repaint();
-                    }
-                    Err(e) => {
-                        log::error!("couldn't read dropped file {name}: {e}");
-                        push_inbox(&inbox, InboxEvent::Cancelled { id });
-                        ctx.request_repaint();
-                    }
-                }
+                drops.dropped(files);
             });
         }
         self.app.raw_input_hook(ctx, raw);
-        self.app.before_input(ctx);
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.app.ui(ui);
         // //// Neoffice — a link opened this pass goes to a tab of its own: in the page's frame it replaced the editor (links.rs).
         crate::links::open_beside(ui.ctx());
-        // //// Neoffice — the hosting page hears when unsaved changes appear or go away.
-        if let Some(bridge) = &self.bridge {
-            bridge.after_frame(&mut self.app);
-        }
     }
 }
 
-/// Web services: no file paths, so `pick_open`/`pick_save`/`read` stay `None` and the UI falls
-/// back to `open_async` (browser picker → inbox) and `download`.
-// //// Neoffice — added: the browser's read of the system clipboard for the ribbon and menu Paste
-// (`Services::read_clipboard_async`, deckcraft_ui_egui::browser_clipboard), which upstream does not have on the web (only
-// Ctrl+V brought text in).
-/// Reads the system clipboard for the ribbon or a menu's Paste: its plain text and the HTML that
-/// came with it, or `refused` when the browser does not read it (the person said no, a page that
-/// frames the editor without `clipboard-read`, a browser without the API). The read starts in the
-/// frame of the click, while it still counts as the person's gesture; what was read arrives in
-/// `inbox`, and a repaint pastes it.
-fn read_clipboard(inbox: ClipboardInbox, ctx: egui::Context) {
-    let deliver = move |read: ClipboardRead| {
-        *inbox.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(read);
-        ctx.request_repaint();
-    };
-    let refused = ClipboardRead { refused: true, ..Default::default() };
-    let Some(clipboard) = web_sys::window().map(|w| w.navigator().clipboard()).filter(|c| !c.is_undefined() && !c.is_null()) else {
-        return deliver(refused);
-    };
-    let has = |method: &str| js_sys::Reflect::get(&clipboard, &method.into()).is_ok_and(|f| f.is_function());
-    // `read` gives the HTML flavour too; a browser that only has `readText` gives the text alone.
-    let (all, text_only) = if has("read") {
-        (Some(clipboard.read()), None)
-    } else if has("readText") {
-        (None, Some(clipboard.read_text()))
-    } else {
-        return deliver(refused);
-    };
-    wasm_bindgen_futures::spawn_local(async move {
-        let read = match (all, text_only) {
-            (Some(all), _) => match wasm_bindgen_futures::JsFuture::from(all).await {
-                Ok(items) => clipboard_items(&items).await,
-                Err(e) => {
-                    log::warn!("The browser did not read the clipboard: {e:?}");
-                    refused
-                }
-            },
-            (None, Some(text)) => match wasm_bindgen_futures::JsFuture::from(text).await {
-                Ok(text) => ClipboardRead { text: text.as_string(), ..Default::default() },
-                Err(e) => {
-                    log::warn!("The browser did not read the clipboard's text: {e:?}");
-                    refused
-                }
-            },
-            (None, None) => refused,
-        };
-        deliver(read);
-    });
-}
+#[cfg(test)]
+mod wasm_smoke_tests {
+    use deckcraft_engine::Session;
 
-// //// Neoffice — added: the text and HTML of what `navigator.clipboard.read()` answered (read_clipboard).
-/// The first plain text and the first HTML among the clipboard's items.
-async fn clipboard_items(items: &wasm_bindgen::JsValue) -> ClipboardRead {
-    let mut read = ClipboardRead::default();
-    for item in js_sys::Array::from(items).iter() {
-        let Ok(item) = item.dyn_into::<web_sys::ClipboardItem>() else { continue };
-        let types: Vec<String> = item.types().iter().filter_map(|t| t.as_string()).collect();
-        for (mime, slot) in [("text/plain", &mut read.text), ("text/html", &mut read.html)] {
-            if slot.is_none() && types.iter().any(|t| t == mime) {
-                *slot = clipboard_text(&item, mime).await;
+    wasm_bindgen_test::wasm_bindgen_test_configure!(run_in_browser);
+
+    /// Remove the test's installed global even when a check returns an error.
+    struct InstalledApi;
+
+    impl Drop for InstalledApi {
+        fn drop(&mut self) {
+            let _ = js_sys::Reflect::delete_property(&js_sys::global(), &wasm_bindgen::JsValue::from_str("deckcraft"));
+        }
+    }
+
+    async fn exercise_browser_commands() -> Result<(), wasm_bindgen::JsValue> {
+        use craft::automation::control::{ControlChannel, result_reply};
+        use wasm_bindgen::{JsCast as _, JsValue};
+        use wasm_bindgen_futures::JsFuture;
+
+        let global = js_sys::global();
+        let name = JsValue::from_str("deckcraft");
+        if js_sys::Reflect::has(&global, &name)? {
+            return Err(JsValue::from_str("window.deckcraft already exists"));
+        }
+        let requests = super::super::api::install(egui::Context::default());
+        let _installed = InstalledApi;
+        let mut channel = ControlChannel::new(requests);
+        let api = js_sys::Reflect::get(&global, &name)?;
+        let execute = js_sys::Reflect::get(&api, &JsValue::from_str("execute"))?.dyn_into::<js_sys::Function>()?;
+        let mut session = Session::new();
+
+        for (command, params, succeeds) in [
+            ("file.new", serde_json::json!({}), true),
+            ("font.add", serde_json::json!({"data": "AAAA"}), false),
+            ("shape.insert", serde_json::json!({"preset": "not-a-shape"}), false),
+            ("shape.insert", serde_json::json!({"preset": "rect", "rect": [0, 0, 10, 10]}), true),
+        ] {
+            let params_js = js_sys::JSON::parse(&params.to_string())?;
+            let promise = execute.call2(&api, &JsValue::from_str(command), &params_js)?.dyn_into::<js_sys::Promise>()?;
+            // The exported function schedules its request in a microtask. Check the real
+            // queue before awaiting the promise so a missing dispatch cannot hang the test.
+            JsFuture::from(js_sys::Promise::resolve(&JsValue::UNDEFINED)).await?;
+            let request = channel.next_request().ok_or_else(|| JsValue::from_str("execute did not queue a request"))?;
+            if request.method != "engine.execute" || request.params != serde_json::json!({"command": command, "params": params}) {
+                return Err(JsValue::from_str("unexpected browser control request"));
+            }
+            let queued_command =
+                request.params.get("command").and_then(serde_json::Value::as_str).ok_or_else(|| JsValue::from_str("missing queued command"))?;
+            let queued_params = request.params.get("params").ok_or_else(|| JsValue::from_str("missing queued params"))?;
+            let result = session.execute(queued_command, queued_params).map_err(|e| e.to_string());
+            let reply = result_reply(result);
+            let expected = reply.get("result").cloned();
+            let error = reply.get("error").and_then(serde_json::Value::as_str).map(str::to_owned);
+            if reply.get("ok").and_then(serde_json::Value::as_bool) != Some(succeeds) {
+                return Err(JsValue::from_str("unexpected command outcome"));
+            }
+            request.reply.send(reply).map_err(|_| JsValue::from_str("browser reply receiver dropped"))?;
+            match (JsFuture::from(promise).await, succeeds) {
+                (Ok(value), true) => {
+                    let actual = js_sys::JSON::stringify(&value)?.as_string().and_then(|s| serde_json::from_str(&s).ok());
+                    if actual != expected {
+                        return Err(JsValue::from_str("browser resolved with a different result"));
+                    }
+                }
+                (Err(value), false) => {
+                    let message = value.dyn_ref::<js_sys::Error>().map(|e| String::from(e.message()));
+                    if message != error {
+                        return Err(JsValue::from_str("browser rejected with a different error"));
+                    }
+                }
+                _ => return Err(JsValue::from_str("unexpected browser promise outcome")),
             }
         }
-    }
-    read
-}
-
-// //// Neoffice — added: one flavour of a clipboard item, as text (clipboard_items).
-async fn clipboard_text(item: &web_sys::ClipboardItem, mime: &str) -> Option<String> {
-    let blob = wasm_bindgen_futures::JsFuture::from(item.get_type(mime)).await.ok()?.dyn_into::<web_sys::Blob>().ok()?;
-    wasm_bindgen_futures::JsFuture::from(blob.text()).await.ok()?.as_string()
-}
-
-fn services(inbox: Inbox, ctx: egui::Context) -> Services {
-    let open_inbox = inbox.clone();
-    let presenter = match crate::presenter::BrowserHost::new(ctx.clone()) {
-        Ok(host) => Some(Box::new(host) as Box<dyn deckcraft_ui_egui::presenter::Host>),
-        Err(error) => {
-            log::error!("Presenter window: {error}");
-            None
+        if channel.next_request().is_some() {
+            return Err(JsValue::from_str("unexpected extra browser request"));
         }
-    };
-    // //// Neoffice — the ribbon and menu Paste read the system clipboard (read_clipboard).
-    let clipboard_ctx = ctx.clone();
-    Services {
-        // //// Neoffice — see read_clipboard.
-        read_clipboard_async: Some(Box::new(move |inbox| read_clipboard(inbox, clipboard_ctx.clone()))),
-        presenter,
-        open_async: Some(Box::new(move |purpose: &str, request: u64| {
-            let inbox = open_inbox.clone();
-            let ctx = ctx.clone();
-            let dialog = match purpose {
-                "picture" => rfd::AsyncFileDialog::new().add_filter("Pictures", PICTURE_EXTS),
-                "audio" => rfd::AsyncFileDialog::new().add_filter("Audio", AUDIO_EXTS),
-                "video" => rfd::AsyncFileDialog::new().add_filter("Video", VIDEO_EXTS),
-                _ => rfd::AsyncFileDialog::new().add_filter("Presentations", PRESENTATION_EXTS),
-            };
-            wasm_bindgen_futures::spawn_local(async move {
-                let Some(file) = dialog.pick_file().await else {
-                    push_inbox(&inbox, InboxEvent::Cancelled { id: request });
-                    ctx.request_repaint();
-                    return;
-                };
-                let bytes = file.read().await;
-                push_inbox(&inbox, InboxEvent::File(InboxFile { id: request, name: file.file_name(), bytes }));
-                ctx.request_repaint();
-            });
-        })),
-        write: Some(Box::new(|name: &str, bytes: &[u8]| download(name, bytes))),
-        // //// Neoffice — the print dialog Nora opens on the presentation's PDF (`Services::print`).
-        print: Some(Box::new(print_pdf)),
-        download: Some(Box::new(|name: &str, bytes: &[u8]| {
-            if let Err(e) = download(name, bytes) {
-                log::error!("download of {name} failed: {e}");
-            }
-        })),
-        inbox: Some(inbox),
-        ..Default::default()
+        Ok(())
     }
-}
 
-fn push_inbox(inbox: &Inbox, event: InboxEvent) {
-    inbox.lock().unwrap_or_else(|e| e.into_inner()).push(event);
-}
+    // Run in a real browser. Malformed commands must reject without stopping the
+    // session, and a later valid command must still resolve.
+    #[wasm_bindgen_test::wasm_bindgen_test]
+    async fn malformed_commands_return_errors_and_the_session_remains_usable() {
+        let result = exercise_browser_commands().await;
+        assert!(result.is_ok(), "browser execute smoke failed: {result:?}");
+    }
 
-// //// Neoffice — the browser's print dialog on a PDF, for Nora's « imprime-la » (`Services::print`): the PDF in a hidden
-// frame, whose own `print()` is called once it has rendered (GridCraft's web build does the same for File › Print). The
-// dialog is the person's: nothing reaches a printer before they confirm. The frame and its address go once it closes.
-fn print_pdf(bytes: &[u8]) -> Result<(), String> {
-    let js = |e: wasm_bindgen::JsValue| format!("{e:?}");
-    let window = web_sys::window().ok_or("no window")?;
-    let document = window.document().ok_or("no document")?;
-    let parts = js_sys::Array::of1(&js_sys::Uint8Array::from(bytes));
-    let opts = web_sys::BlobPropertyBag::new();
-    opts.set_type("application/pdf");
-    let blob = web_sys::Blob::new_with_u8_array_sequence_and_options(&parts, &opts).map_err(js)?;
-    let url = web_sys::Url::create_object_url_with_blob(&blob).map_err(js)?;
-    let frame: web_sys::HtmlIFrameElement = document.create_element("iframe").map_err(js)?.dyn_into().map_err(|_| "not an iframe")?;
-    frame.style().set_property("display", "none").map_err(js)?;
-    document.body().ok_or("no body")?.append_child(&frame).map_err(js)?;
-    // `onload` fires once the PDF has rendered in the frame (a print before it shows a blank page): set before `src`.
-    let loaded = frame.clone();
-    let address = url.clone();
-    let on_load = wasm_bindgen::closure::Closure::once_into_js(move || {
-        let Some(content) = loaded.content_window() else { return };
-        let _ = content.print();
-        let closed = loaded.clone();
-        let on_after_print = wasm_bindgen::closure::Closure::once_into_js(move || {
-            web_sys::Url::revoke_object_url(&address).ok();
-            closed.remove();
-        });
-        let _ = content.add_event_listener_with_callback("afterprint", on_after_print.unchecked_ref());
-    });
-    frame.set_onload(Some(on_load.unchecked_ref()));
-    frame.set_src(&url);
-    Ok(())
-}
-
-/// Trigger a browser download of `bytes` named after the last component of `path`.
-fn download(path: &str, bytes: &[u8]) -> Result<(), String> {
-    let js = |e: wasm_bindgen::JsValue| format!("{e:?}");
-    let name = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "deckcraft".into());
-    let window = web_sys::window().ok_or("no window")?;
-    let document = window.document().ok_or("no document")?;
-    let parts = js_sys::Array::of1(&js_sys::Uint8Array::from(bytes));
-    let opts = web_sys::BlobPropertyBag::new();
-    opts.set_type(mime_for(&name));
-    let blob = web_sys::Blob::new_with_u8_array_sequence_and_options(&parts, &opts).map_err(js)?;
-    let url = web_sys::Url::create_object_url_with_blob(&blob).map_err(js)?;
-    let a: web_sys::HtmlAnchorElement = document.create_element("a").map_err(js)?.dyn_into().map_err(|_| "not an anchor")?;
-    a.set_href(&url);
-    a.set_download(&name);
-    a.style().set_property("display", "none").map_err(js)?;
-    let body = document.body().ok_or("no body")?;
-    body.append_child(&a).map_err(js)?;
-    a.click();
-    a.remove();
-    // Revoke after the click has been dispatched; the download keeps its own reference.
-    let revoke = wasm_bindgen::closure::Closure::once_into_js(move || {
-        web_sys::Url::revoke_object_url(&url).ok();
-    });
-    window.set_timeout_with_callback_and_timeout_and_arguments_0(revoke.unchecked_ref(), 10_000).map_err(js)?;
-    Ok(())
-}
-
-fn mime_for(name: &str) -> &'static str {
-    match name.rsplit('.').next().map(str::to_ascii_lowercase).as_deref() {
-        Some("png") => "image/png",
-        Some("jpg" | "jpeg") => "image/jpeg",
-        Some("pdf") => "application/pdf",
-        Some("gif") => "image/gif",
-        Some("txt") => "text/plain",
-        Some("pptx") => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-        Some("deckcraft") => "application/zip",
-        _ => "application/octet-stream",
+    #[wasm_bindgen_test::wasm_bindgen_test]
+    fn embedded_flag_matches_pdfcraft_query_semantics() {
+        for (search, expected) in [
+            ("", false),
+            ("?other=1", false),
+            ("?embedded", true),
+            ("?embedded=", true),
+            ("?embedded=0", false),
+            ("?embedded=false", false),
+            ("?embedded=1", true),
+            ("?embedded=FALSE", true),
+            ("?Embedded", false),
+            ("?embedded=false&embedded=1", false),
+            ("?embedded=1&embedded=false", true),
+        ] {
+            assert_eq!(super::query_flag_in(search, "embedded"), expected, "{search}");
+        }
     }
 }

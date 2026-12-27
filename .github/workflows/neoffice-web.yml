@@ -43,6 +43,31 @@ jobs:
           repository: storytold/craft-fonts
           ref: 37827adc41fd165f9a9234ac40f94dbad353aa69
           path: craft-fonts
+      # //// Neoffice — the interface translations are not in the repository since v0.21.0: they are an input of the build
+      # (crates/ui-egui/build.rs reads CRAFT_I18N_DIR), at the commit craft-i18n.rev names. Without them the browser build's
+      # interface is English only, whatever the language the hosting page names (`?lang=`). Upstream's release job does this
+      # with its shared action (storytold/craft-common-actions, tracked at @main); this fork only allows the actions it lists,
+      # so the same steps are written out. CRAFT_I18N_REQUIRED=1 makes a build without them fail.
+      - name: Read craft-i18n.rev
+        id: i18n
+        run: |
+          set -euo pipefail
+          rev=$(tr -d '[:space:]' < craft-i18n.rev)
+          if ! [[ "$rev" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error file=craft-i18n.rev::expected one 40-character craft-i18n commit SHA, found '$rev'"
+            exit 1
+          fi
+          echo "rev=$rev" >> "$GITHUB_OUTPUT"
+      - name: Check out craft-i18n
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-i18n
+          ref: ${{ steps.i18n.outputs.rev }}
+          path: craft-i18n
+      - name: Build with the interface translations
+        run: |
+          echo "CRAFT_I18N_DIR=${GITHUB_WORKSPACE}/craft-i18n" >> "$GITHUB_ENV"
+          echo "CRAFT_I18N_REQUIRED=1" >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@e2a55d2ffb04f378e9626c28d38b36d230d1e12f # v1
         with:
           toolchain: stable
@@ -68,6 +93,20 @@ jobs:
           CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
           CRAFT_FONTS_REQUIRED: "1"
         run: packaging/web/package.sh
+      # //// Neoffice — the zip must hold the translations our customers read: a string of craft-i18n's French, German and Spanish
+      # catalogs and one of our own Italian (`crates/ui-egui/i18n`). A build whose languages were dropped would still start, in English.
+      - name: The interface languages are in the build
+        run: |
+          set -euo pipefail
+          work=$(mktemp -d)
+          unzip -q dist/release/deckcraft-web-*.zip -d "$work"
+          wasm=$(find "$work" -name '*.wasm' | head -n 1)
+          test -n "$wasm"
+          for word in "Tri des diapositives" "Foliensortierung" "Clasificador de diapositivas" "Sequenza diapositive"; do
+            grep -q -a -F "$word" "$wasm" || { echo "::error::'$word' is not in $wasm: a language of the interface is missing"; exit 1; }
+            echo "found: $word"
+          done
+          echo "wasm bytes: $(wc -c < "$wasm")"
       - name: Checksums
         run: |
           set -euo pipefail

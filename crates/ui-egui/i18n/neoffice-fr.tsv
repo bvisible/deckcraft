@@ -1,0 +1,806 @@
+# //// Neoffice — added file (no upstream equivalent): the French of the interface strings craft-i18n has no row for yet.
+# The format is craft-i18n's (context, English, French, a tab between them); build.rs adds these rows to its shared French catalog,
+# where the interface framework finds its own words too. A row craft-i18n gains wins over ours: to remove once upstream has them all.
+	(cycles)	(cycle)
+	(missing)	(introuvable)
+	(modified)	(modifié)
+	+ Group	+ Groupe
+	+ New Slide	+ Nouvelle diapositive
+	+ Rule	+ Règle
+	1 picture	1 image
+	1 picture with title	1 image avec titre
+	2 pictures	2 images
+	2 pictures with title	2 images avec titre
+	4 pictures	4 images
+	4 pictures with title	4 images avec titre
+	A fixed copy that keeps its layout on any device	Une copie figée qui conserve sa mise en page sur tous les appareils
+	A set with this name exists	Un jeu portant ce nom existe déjà
+	A+	A+
+	A-	A-
+	A. B. C.	A. B. C.
+	AaBbCcDd	AaBbCcDd
+	Accent 1	Accentuation 1
+	Accent 2	Accentuation 2
+	Accent 3	Accentuation 3
+	Accent 4	Accentuation 4
+	Accent 5	Accentuation 5
+	Accent 6	Accentuation 6
+	Accept All	Tout accepter
+	Accept and Go to Conflict	Accepter et aller au conflit
+	Accepted	Acceptée
+	Action Button: {kind}	Bouton d’action : {kind}
+	Action on click	Action au clic
+	Action on mouse over	Action au survol
+	Add Assistant	Ajouter un assistant
+	Add Font	Ajouter une police
+	Add Horizontal Guide	Ajouter un repère horizontal
+	Add Shape Above	Ajouter une forme au-dessus
+	Add Shape After	Ajouter une forme après
+	Add Shape Before	Ajouter une forme avant
+	Add Shape Below	Ajouter une forme en dessous
+	Add Vertical Guide	Ajouter un repère vertical
+	Add a category	Ajouter une catégorie
+	Add a picture or a text box first	Ajoutez d'abord une image ou une zone de texte
+	Add a reply	Ajouter une réponse
+	Add a rule (⌥-click: a group)	Ajouter une règle (⌥-clic : un groupe)
+	Add a tag	Ajouter un mot-clé
+	Add a title	Ajouter un titre
+	Add an author	Ajouter un auteur
+	Add comments	Ajouter des commentaires
+	Add to Quick Access Toolbar	Ajouter à la barre d'outils Accès rapide
+	After Previous	Après précédente
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Les agents utilisent DeckCraft sans fenêtre. L’interrupteur Paramètres › Agents IA de l’ArtCraft Launcher leur donne accès à la fenêtre ouverte une fois l’indicateur AI-MCP de la suite activé.
+	Align Bottom	Aligner en bas
+	Align Center	Centrer
+	Align Middle	Aligner au centre
+	Align Selected Objects	Aligner les objets sélectionnés
+	Align Top	Aligner en haut
+	Align to Slide	Aligner sur la diapositive
+	All Borders	Toutes les bordures
+	All Classes	Toutes les classes
+	All Scripts	Tous les systèmes d'écriture
+	All slides	Toutes les diapositives
+	Alt+F	Alt+F
+	Alt+F9	Alt+F9
+	Animated GIF (.gif)	GIF animé (.gif)
+	Animation Gallery	Galerie des animations
+	Animation Painter	Reproduction de l'animation
+	Animation Pane	Volet Animation
+	Animations on Slide	Animations sur la diapositive
+	Any Kind	Tous types
+	Apply to	Appliquer à
+	Approximated	Approximatif
+	Arrow at end	Flèche à la fin
+	Arrow at start	Flèche au début
+	Arrows at both ends	Flèches aux deux extrémités
+	As One Object	Comme un seul objet
+	Assign to Selected	Affecter à la sélection
+	AutoCorrect Options	Options de correction automatique
+	Background Styles	Styles d'arrière-plan
+	Based on:	Basé sur :
+	Basic Cycle	Cycle de base
+	Basic Process	Processus de base
+	Before you share it, check the presentation for things people with disabilities might find hard to read.	Avant de la partager, vérifiez la présentation pour repérer les éléments que les personnes handicapées pourraient avoir du mal à lire.
+	Begin arrow	Début de flèche
+	Begin size	Taille du début
+	Bevel	Biseau
+	Black Pen	Stylo noir
+	Blackletter	Gothique
+	Blank	Vide
+	Blue Pen	Stylo bleu
+	Body	Corps de texte
+	Body font	Police du corps
+	Body sample  {font}	Exemple de corps de texte  {font}
+	Bottom Border	Bordure inférieure
+	Bottom bevel	Biseau inférieur
+	Bottom edge	Bord inférieur
+	Bottom left	Bas gauche
+	Bottom left corner	Coin inférieur gauche
+	Bottom right	Bas droite
+	Bottom right corner	Coin inférieur droit
+	Browse for Themes needs the desktop app for now	Parcourir les thèmes nécessite pour l'instant l'application de bureau
+	Browsed at a kiosk (full screen)	Consulté sur un kiosque (plein écran)
+	Browsed by an individual (window)	Consulté par une personne (fenêtre)
+	Built-in sets cannot be changed	Les jeux intégrés ne peuvent pas être modifiés
+	Bulleted	À puces
+	By	De
+	By Paragraph	Par paragraphe
+	CARGO_PKG_VERSION	CARGO_PKG_VERSION
+	Cameo	Incrustation
+	Camera	Appareil photo
+	Cancel Import	Annuler l'importation
+	Cancelled	Annulée
+	Cap type	Type d'extrémité
+	Capitalize Each Word	Majuscule à chaque mot
+	Caps Lock	Verr. Maj.
+	Caps Only	Capitales uniquement
+	Case	Casse
+	Categories	Catégories
+	Changed	Modifiés
+	Check Accessibility	Vérifier l'accessibilité
+	Check for Issues	Vérifier la présence de problèmes
+	Checked	Cochés
+	Checkmark	Coche
+	Chime	Carillon
+	Choose Color…	Choisir une couleur…
+	Choose a Diagram Graphic	Choisir un graphique de diagramme
+	Choose a body font.	Choisissez une police de corps de texte.
+	Choose a command…	Choisir une commande…
+	Choose a font	Choisir une police
+	Choose a heading font.	Choisissez une police de titres.
+	Choose where to save	Choisir où enregistrer
+	Clear Similar Fonts	Effacer les polices similaires
+	Click	Clic
+	Click a key to see its shortcuts	Cliquez sur une touche pour voir ses raccourcis
+	Click the slide to zoom in. Esc cancels.	Cliquez sur la diapositive pour zoomer. Échap annule.
+	Close Master View	Fermer le mode Masque
+	Cmd+,	Cmd+,
+	Cmd+-	Cmd+-
+	Cmd+=	Cmd+=
+	Cmd+Alt+V	Cmd+Alt+V
+	Cmd+F	Cmd+F
+	Cmd+F1	Cmd+F1
+	Cmd+H	Cmd+H
+	Cmd+P	Cmd+P
+	Cmd+Shift+P	Cmd+Maj+P
+	Cmd+W	Cmd+W
+	Collapse Class and Tag List	Réduire la liste des classes et des étiquettes
+	Collapse all pages	Réduire toutes les pages
+	Color At	Couleur à
+	Color Models	Modèles de couleurs
+	Color Picker (Background Color)	Sélecteur de couleurs (couleur d'arrière-plan)
+	Color Picker (Foreground Color)	Sélecteur de couleurs (couleur de premier plan)
+	Commit Composition	Valider la composition
+	Compare needs the desktop app for now	Comparer nécessite pour l'instant l'application de bureau
+	Completed	Terminée
+	Compose Text	Composer le texte
+	Compound type	Type composé
+	Conflicts	Conflits
+	Connection Sites	Points de connexion
+	Content	Contenu
+	Content with Caption	Contenu avec légende
+	Context:	Contexte :
+	Contour	Contour
+	Control	Contrôle
+	Convert to Diagram	Convertir en diagramme
+	Copied the path	Chemin copié
+	Copy Report	Copier le rapport
+	Copy shapes to keep their source formatting.	Copier les formes pour conserver leur mise en forme d’origine.
+	Copy shapes to paste them as a picture.	Copier les formes pour les coller sous forme d’image.
+	Copy text	Copier le texte
+	Coral Reef	Récif corallien
+	Corner Point	Point d'angle
+	Couldn't create a private print preview: {error}	Impossible de créer un aperçu avant impression privé : {error}
+	Couldn't save AutoRecover information: {error}	Impossible d’enregistrer les informations de récupération automatique : {error}
+	Couldn't save {name}: {error}	Impossible d'enregistrer {name} : {error}
+	Create PDF	Créer le PDF
+	Create PDF Document	Créer un document PDF
+	Crop 10% each side	Recadrer de 10 % de chaque côté
+	Crop 20% each side	Recadrer de 20 % de chaque côté
+	Currency	Monnaie
+	Current shortcuts	Raccourcis actuels
+	Current shortcuts:	Raccourcis actuels :
+	Currently assigned to:	Actuellement affecté à :
+	Custom Range	Plage personnalisée
+	Custom Show	Diaporama personnalisé
+	Custom Show…	Diaporama personnalisé…
+	Custom character	Caractère personnalisé
+	Custom show	Diaporama personnalisé
+	Custom width	Largeur personnalisée
+	Cutout	Découpage
+	Cycle	Cycle
+	DECKCRAFT_BUILD_DATE	DECKCRAFT_BUILD_DATE
+	DECKCRAFT_BUILD_SHA	DECKCRAFT_BUILD_SHA
+	Dansk	Danois
+	Dark appearance, switch to light	Apparence sombre, passer à la claire
+	Dash Dot	Tiret point
+	Dashes	Tirets
+	DeckCraft	DeckCraft
+	DeckCraft Presentation (*.deckcraft)	Présentation DeckCraft (*.deckcraft)
+	DeckCraft can't export “{format}”	DeckCraft ne peut pas exporter « {format} »
+	DeckCraft can't find “{text}”.	DeckCraft ne trouve pas « {text} ».
+	DeckCraft's own format: everything is kept	Format propre à DeckCraft : tout est conservé
+	Decorative	Décorative
+	Decorative Text	Texte décoratif
+	Decorative Text style {n}	Style de texte décoratif {n}
+	Default font	Police par défaut
+	Defaults	Valeurs par défaut
+	Degrees	Degrés
+	Delete stop	Supprimer le point de dégradé
+	Design Ideas	Idées de conception
+	Detail pane size	Taille du volet de détail
+	Deutsch (Deutschland)	Allemand (Allemagne)
+	Deutsch (Schweiz)	Allemand (Suisse)
+	Diagonal Down Border	Bordure diagonale descendante
+	Diagonal Up Border	Bordure diagonale montante
+	Diagram	Diagramme
+	Diagram Design	Création de diagramme
+	Diagram Styles	Styles de diagramme
+	Diagram items	Éléments du diagramme
+	Diagram text	Texte du diagramme
+	Discard Recovered Presentations	Abandonner les présentations récupérées
+	Distance from ground	Distance du sol
+	Do not Autofit	Ne pas ajuster automatiquement
+	Document Fonts	Polices du document
+	Don't Replace	Ne pas remplacer
+	Download the file	Télécharger le fichier
+	Downloaded {name}	{name} téléchargé
+	Drawing	Dessin
+	Drum Roll	Roulement de tambour
+	Dynamic Content	Contenu dynamique
+	East Asian	Asie orientale
+	Edit Diagram Text	Modifier le texte du diagramme
+	Edit Header & Footer	Modifier l'en-tête et le pied de page
+	Edit Shape	Modifier la forme
+	Ember	Braise
+	Emphasis	Accentuation
+	Empty	Vide
+	End	Fin
+	End arrow	Fin de flèche
+	End of slide show	Fin du diaporama
+	End of slide show, click to exit.	Fin du diaporama, cliquez pour quitter.
+	End size	Taille de la fin
+	English (Australia)	Anglais (Australie)
+	English (Canada)	Anglais (Canada)
+	English (United Kingdom)	Anglais (Royaume-Uni)
+	English (United States)	Anglais (États-Unis)
+	Enter a scheme name.	Saisissez un nom de jeu de couleurs.
+	Entrance	Apparition
+	Escape	Échap
+	Español (España)	Espagnol (Espagne)
+	Español (México)	Espagnol (Mexique)
+	Every slide as its own compressed picture	Chaque diapositive sous forme d'image compressée distincte
+	Every slide as its own picture	Chaque diapositive sous forme d'image distincte
+	Exactly	Exactement
+	Exciting	Dynamique
+	Expand all pages	Développer toutes les pages
+	Eyedropper: click the slide (Esc cancels)	Pipette : cliquez sur la diapositive (Échap annule)
+	F2	F2
+	F5	F5
+	F7	F7
+	Field shows	Le champ affiche
+	Figures	Chiffres
+	Fill & Line	Remplissage et contour
+	Film Grain	Grain de film
+	Filter by class	Filtrer par classe
+	Filter comments	Filtrer les commentaires
+	Filter:	Filtre :
+	First Slide	Première diapositive
+	Fit to slide	Ajuster à la diapositive
+	Fixed Keys	Touches fixes
+	Fixed Size	Taille fixe
+	Flat	Plat
+	Follow the layout	Suivre la disposition
+	Font Preview Size	Taille de l'aperçu des polices
+	Font Technology	Technologie de police
+	Font information is loading.	Les informations sur la police se chargent.
+	Fonts in Presentation	Polices de la présentation
+	Foreground	Premier plan
+	Format Painter	Reproduction de mise en forme
+	Format Pane	Volet Format
+	Format Shape	Format de la forme
+	Formatting State	État de la mise en forme
+	Fragment	Fragmenter
+	Frames	Images
+	Français (Canada)	Français (Canada)
+	Français (France)	Français (France)
+	French (France)	Français (France)
+	From Beginning	Depuis le début
+	From Bottom	Depuis le bas
+	From Current Slide	Depuis la diapositive active
+	From Left	Depuis la gauche
+	From Right	Depuis la droite
+	From Top	Depuis le haut
+	From bottom left	Depuis le bas à gauche
+	From bottom right	Depuis le bas à droite
+	From center	Depuis le centre
+	From top left	Depuis le haut à gauche
+	From top right	Depuis le haut à droite
+	Full Page Slides	Diapositives pleine page
+	Get Text	Obtenir le texte
+	Give this command the shortcut you pressed	Attribuer à cette commande le raccourci que vous avez saisi
+	Glow Edges	Contours lumineux
+	Go to Conflict	Aller au conflit
+	Go to Slide	Aller à la diapositive
+	Gradient fill	Remplissage dégradé
+	Greek	Grec
+	Grid and Guides	Grille et repères
+	Gujarati	Goujarati
+	Half	Moitié
+	Handouts (1 slide per page)	Documents pour le public (1 diapositive par page)
+	Handouts (2 slides per page)	Documents pour le public (2 diapositives par page)
+	Handouts (3 slides per page)	Documents pour le public (3 diapositives par page)
+	Handouts (4 slides per page)	Documents pour le public (4 diapositives par page)
+	Handouts (6 slides per page)	Documents pour le public (6 diapositives par page)
+	Handouts (9 slides per page)	Documents pour le public (9 diapositives par page)
+	Handwritten	Manuscrite
+	Harbor	Port
+	Header	En-tête
+	Header & Footer	En-tête et pied de page
+	Heading font	Police des titres
+	Heading sample  {font}	Exemple de titre  {font}
+	Height (in):	Hauteur (in) :
+	Hex color	Couleur hexadécimale
+	Hidden slides	Diapositives masquées
+	Hide Font Classes	Masquer les classes de police
+	Hide styles	Masquer les styles
+	Hierarchy	Hiérarchie
+	Highlighter	Surligneur
+	Hold	Maintien
+	Hold Shortcuts	Raccourcis maintenus
+	Hold delay (seconds):	Délai de maintien (secondes) :
+	Hyperlink to:	Lien vers :
+	Hyperlink…	Lien hypertexte…
+	I. II. III.	I. II. III.
+	Icon Gallery	Galerie d'icônes
+	If you have the font file, add it with Add Font… at the end of this list.	Si vous avez le fichier de la police, ajoutez-le avec Ajouter une police… à la fin de cette liste.
+	Import as New Set	Importer comme nouveau jeu
+	Imported	Importé
+	In	Entrée
+	Include	Inclure
+	Indic fonts	Polices indiennes
+	Ink to Math	Encre vers mathématiques
+	Ink to Text	Encre vers texte
+	Inner	Interne
+	Insert Picture in Diagram	Insérer une image dans le diagramme
+	Insert Picture in Diagram…	Insérer une image dans le diagramme…
+	Inserted	Insertion
+	Inside Borders	Bordures intérieures
+	Inside Horizontal Border	Bordure horizontale intérieure
+	Inside Vertical Border	Bordure verticale intérieure
+	Inspect Presentation	Inspecter la présentation
+	Inspect Shape	Inspecter la forme
+	Inspect Slide	Inspecter la diapositive
+	Inter	Inter
+	Is set	Est défini
+	Italiano	Italien
+	JPEG Picture (*.jpg)	Image JPEG (*.jpg)
+	JPEG Pictures, all slides (*.jpg)	Images JPEG, toutes les diapositives (*.jpg)
+	JPEG image (current slide)	Image JPEG (diapositive active)
+	Join type	Type de jointure
+	Keep Both	Conserver les deux
+	Keep Mouse Cursor Visible	Garder le curseur de la souris visible
+	Keep Source Formatting	Conserver la mise en forme source
+	Keep Text Only	Conserver uniquement le texte
+	Keep mouse cursor visible	Garder le curseur de la souris visible
+	Keyboard	Clavier
+	Keyboard Shortcuts (JSON)	Raccourcis clavier (JSON)
+	Keyboard: US	Clavier : US
+	Keyboard: US (macOS)	Clavier : US (macOS)
+	Keys	Touches
+	Landscape Orientation	Orientation paysage
+	Laser	Laser
+	Last Slide	Dernière diapositive
+	Last Slide Viewed	Dernière diapositive consultée
+	Layouts	Dispositions
+	Learn More	En savoir plus
+	Left Border	Bordure gauche
+	Left edge	Bord gauche
+	Letterlike Symbols	Symboles de type lettre
+	Liberation Serif	Liberation Serif
+	Light appearance, switch to dark	Apparence claire, passer à la sombre
+	Line Drawing	Dessin au trait
+	Lining	Alignés
+	Link…	Lien…
+	List Commands	Commandes de liste
+	Loading fonts…	Chargement des polices…
+	Long Dash	Tiret long
+	Long Dash Dot	Tiret long point
+	Loose	Large
+	Manage Presentation	Gérer la présentation
+	Mark all text in the presentation as:	Marquer tout le texte de la présentation comme :
+	Mark selected text as:	Marquer le texte sélectionné comme :
+	Mark with checkmark	Marquer d'une coche
+	Marked	Marqué
+	Match	Respecter
+	Match Case	Respecter la casse
+	Match {n} of {total} on slide {slide} (notes).	Occurrence {n} sur {total} dans la diapositive {slide} (notes).
+	Match {n} of {total} on slide {slide}.	Occurrence {n} sur {total} dans la diapositive {slide}.
+	Matched without change	Reconnu sans modification
+	Material	Matériau
+	Math	Mathématiques
+	Matrix	Matrice
+	Meadow	Prairie
+	Measurement units	Unités de mesure
+	Media	Média
+	Media Info	Informations sur le média
+	Mirror type	Type de reflet
+	Missing Fonts	Polices manquantes
+	Miter	Onglet
+	Modifier on	Modificateur activé
+	Monospace	Chasse fixe
+	Motion Paths	Trajectoires
+	Mouse Click	Clic de souris
+	Mouse Over	Survol de la souris
+	Move Insertion Point	Déplacer le point d'insertion
+	Multiple	Multiple
+	Mute	Muet
+	Narrow	Étroites
+	Nederlands	Néerlandais
+	New Presentation	Nouvelle présentation
+	New Set…	Nouveau jeu…
+	New Window needs a slide	Une nouvelle fenêtre nécessite une diapositive
+	New Window needs an open presentation	Une nouvelle fenêtre nécessite une présentation ouverte
+	New color	Nouvelle couleur
+	Next Comment	Commentaire suivant
+	Next Slide	Diapositive suivante
+	Next Window	Fenêtre suivante
+	Next ▶	Suivante ▶
+	No Border	Aucune bordure
+	No Fill	Aucun remplissage
+	No Indic preset	Aucun préréglage indien
+	No Outline	Aucun contour
+	No Reflection	Aucun reflet
+	No Shadow	Aucune ombre
+	No Soft Edges	Aucun bord progressif
+	No Transform	Aucune transformation
+	No color	Aucune couleur
+	No comments match.	Aucun commentaire ne correspond.
+	No comments yet.	Aucun commentaire pour l'instant.
+	No equivalent	Aucun équivalent
+	No favorite fonts yet: click the star beside a font to add it.	Aucune police favorite pour l'instant : cliquez sur l'étoile à côté d'une police pour l'ajouter.
+	No fill	Aucun remplissage
+	No line	Aucune ligne
+	No matches found.	Aucune correspondance trouvée.
+	No modifier	Aucun modificateur
+	No recent presentations match “{query}”.	Aucune présentation récente ne correspond à « {query} ».
+	No similar fonts: the current font doesn't say what it looks like.	Aucune police similaire : la police actuelle ne dit pas à quoi elle ressemble.
+	No themes or templates match “{query}”.	Aucun thème ni modèle ne correspond à « {query} ».
+	Nocturne	Nocturne
+	Norsk bokmål	Norvégien (bokmål)
+	Not a web color: click for the nearest web color	Ce n'est pas une couleur Web : cliquez pour la couleur Web la plus proche
+	Not assigned	Non affecté
+	Not changed	Non modifié
+	Not installed	Non installée
+	Not matched	Non reconnu
+	Not read	Non lu
+	Notes Pages	Pages de notes
+	Nothing uses this key	Aucune commande n'utilise cette touche
+	Numbered	Numérotée
+	Offset X	Décalage X
+	Offset Y	Décalage Y
+	Offset bottom	Décalage bas
+	Offset left	Décalage gauche
+	Offset right	Décalage droite
+	Offset top	Décalage haut
+	Oldstyle	Elzéviriens
+	On Click	Au clic
+	On Click Of	Au clic sur
+	Open Arrow	Flèche ouverte
+	Open Data	Ouvrir les données
+	Open Recovered Presentations	Ouvrir les présentations récupérées
+	Open from	Ouvrir depuis
+	Opened presentation	Présentation ouverte
+	Opened the presentation as a PDF to print	Présentation ouverte en PDF pour impression
+	Opens in PowerPoint and other presentation apps	S'ouvre dans PowerPoint et dans d'autres logiciels de présentation
+	Out	Sortie
+	Out of gamut for printing: click for the nearest printable color	Hors gamme pour l'impression : cliquez pour la couleur imprimable la plus proche
+	Outer	Externe
+	Outline (*.txt)	Plan (*.txt)
+	Outline (.txt)	Plan (.txt)
+	Outside Borders	Bordures extérieures
+	Oval ends	Extrémités ovales
+	PDF (*.pdf)	PDF (*.pdf)
+	PDF document (.pdf)	Document PDF (.pdf)
+	PNG Picture (*.png)	Image PNG (*.png)
+	PNG Pictures, all slides (*.png)	Images PNG, toutes les diapositives (*.png)
+	PNG images (all slides)	Images PNG (toutes les diapositives)
+	PNG images (current slide)	Images PNG (diapositive active)
+	Page Number	Numéro de page
+	PageDown	Page suivante
+	PageUp	Page précédente
+	Pane	Volet
+	Panel or context	Volet ou contexte
+	Pass pictures to insert.photoAlbum	Transmettre les images à insert.photoAlbum
+	Paste with Ctrl+V (⌘V on a Mac): the browser did not let the editor read the clipboard.	Collez avec Ctrl+V (⌘V sur Mac) : le navigateur n'a pas permis à l'éditeur de lire le presse-papiers.
+	Pasteboard	Zone hors page
+	Pasted image.png	Image collée.png
+	Pattern fill	Remplissage avec motif
+	Pen Color	Couleur du stylo
+	Pen Style	Style de stylo
+	Pen Weight	Épaisseur du stylo
+	Pencil Grayscale	Crayon (niveaux de gris)
+	Pens	Stylos
+	Pick an annotation tool, or type above.	Choisissez un outil d'annotation ou saisissez du texte ci-dessus.
+	Picture (PNG)	Image (PNG)
+	Picture Style Gallery	Galerie des styles d'image
+	Picture or texture fill	Remplissage avec une image ou une texture
+	Picture with Caption	Image avec légende
+	Plan\nBuild\nLaunch	Planifier\nConstruire\nLancer
+	Play from Current Slide	Lire depuis la diapositive active
+	Play from Start	Lire depuis le début
+	Play the shape's media	Lire le média de la forme
+	Play this slide's transition	Lire la transition de cette diapositive
+	Play/Pause	Lecture/Pause
+	Play/Pause GIF	Lecture/Pause du GIF
+	Polski	Polonais
+	Portrait Orientation	Orientation portrait
+	Português (Brasil)	Portugais (Brésil)
+	Português (Portugal)	Portugais (Portugal)
+	PowerPoint Presentation (*.pptx)	Présentation PowerPoint (*.pptx)
+	PowerPoint Presentation (.pptx)	Présentation PowerPoint (.pptx)
+	Presentation	Présentation
+	Presented by a speaker (full screen)	Présenté par un orateur (plein écran)
+	Press a key without modifiers	Appuyez sur une touche sans modificateur
+	Press a shortcut briefly to run its regular assignment. Hold the shortcut to run its Hold assignment.	Appuyez brièvement sur un raccourci pour lancer son affectation normale. Maintenez le raccourci enfoncé pour lancer son affectation « Maintien ».
+	Previewing animations	Aperçu des animations en cours
+	Previous Comment	Commentaire précédent
+	Previous Slide	Diapositive précédente
+	Print All Slides	Imprimer toutes les diapositives
+	Print Current Slide	Imprimer la diapositive active
+	Process	Processus
+	Recolor Gallery	Galerie de recoloration
+	Record a key	Enregistrer une touche
+	Recording	Enregistrement
+	Recovered Presentations	Présentations récupérées
+	Red Pen	Stylo rouge
+	Reference point	Point de référence
+	Rehearse Timings	Répéter les minutages
+	Rejected	Rejetée
+	Relationship	Relation
+	Remove Less (tighter)	Supprimer moins (plus serré)
+	Remove More (looser)	Supprimer davantage (plus large)
+	Remove checkmark	Retirer la coche
+	Remove this group	Supprimer ce groupe
+	Remove this rule	Supprimer cette règle
+	Render Slide	Rendre la diapositive
+	Replace With	Remplacer par
+	Replaced “{font}” with “{replacement}”.	Police « {font} » remplacée par « {replacement} ».
+	Replacements	Remplacements
+	Reset All	Tout réinitialiser
+	Reset Crop	Réinitialiser le recadrage
+	Resize shape to fit text	Redimensionner la forme pour ajuster le texte
+	Restore current color	Rétablir la couleur actuelle
+	Restore every default shortcut in this set?	Rétablir tous les raccourcis par défaut de ce jeu ?
+	Reuse Slides (Keep Source Formatting)…	Réutiliser les diapositives (conserver la mise en forme source)…
+	Revert Set	Rétablir le jeu
+	Revisions	Révisions
+	Ribbon menu	Menu du ruban
+	Rich Text Format	Format RTF
+	Right Border	Bordure droite
+	Right edge	Bord droit
+	Rotate all text 270°	Faire pivoter tout le texte de 270°
+	Rotate all text 90°	Faire pivoter tout le texte de 90°
+	Round	Arrondi
+	Round Dot	Pointillé rond
+	Rounded	Arrondi
+	Run program:	Exécuter le programme :
+	Sample	Exemple
+	Sample Text	Texte d'exemple
+	Sample color from the screen	Prélever une couleur à l'écran
+	Sample deck: Northern Lights	Diaporama d'exemple : Aurores boréales
+	Sans Serif	Sans empattement
+	Saturation {pct}%	Saturation {pct} %
+	Save AutoRecover Information	Enregistrer les informations de récupération automatique
+	Save to Data	Enregistrer dans les données
+	Save to the page that hosts the editor	Enregistrer sur la page qui héberge l'éditeur
+	Saved to the page that hosts the editor, under the name and in the format of the page's file.	Enregistré sur la page qui héberge l'éditeur, sous le nom et dans le format du fichier de cette page.
+	Saved {name}	{name} enregistré
+	Scale X	Échelle X
+	Scale Y	Échelle Y
+	Search and select fonts	Rechercher et sélectionner des polices
+	Search by key	Rechercher par touche
+	Search commands	Rechercher des commandes
+	Search comments	Rechercher dans les commentaires
+	Search entries	Rechercher des entrées
+	Seconds	Secondes
+	Section Header	Titre de section
+	Seek	Atteindre
+	Select All Text	Sélectionner tout le texte
+	Select Cells	Sélectionner les cellules
+	Select Paragraph	Sélectionner le paragraphe
+	Select Slides	Sélectionner les diapositives
+	Select Text	Sélectionner le texte
+	Select Word	Sélectionner le mot
+	Select a Diagram graphic to edit its text.	Sélectionnez un graphique de diagramme pour modifier son texte.
+	Select a command first	Sélectionnez d'abord une commande
+	Select a command to see and change its shortcuts	Sélectionnez une commande pour voir et modifier ses raccourcis
+	Select a picture to rotate it or change brightness and contrast	Sélectionnez une image pour la faire pivoter ou modifier sa luminosité et son contraste
+	Selected stop	Point sélectionné
+	Selected text	Texte sélectionné
+	Selection Pane	Volet Sélection
+	Sentence case.	Majuscule en début de phrase.
+	Serif	Avec empattements
+	Set name:	Nom du jeu :
+	Set status	Définir l'état
+	Shades of gray	Nuances de gris
+	Shape Gallery	Galerie de formes
+	Shape Styles	Styles de forme
+	Shares a shortcut with another command	Partage un raccourci avec une autre commande
+	Shift+F7	Maj+F7
+	Shift+F9	Maj+F9
+	Show Comments	Afficher les commentaires
+	Show Font Classes	Afficher les classes de police
+	Show Slide	Afficher la diapositive
+	Show Variable Fonts	Afficher les polices variables
+	Show all	Tout afficher
+	Show favorite fonts	Afficher les polices favorites
+	Show similar fonts	Afficher les polices similaires
+	Show styles	Afficher les styles
+	Show variable fonts	Afficher les polices variables
+	Shrink text on overflow	Réduire le texte en cas de débordement
+	Similar fonts	Polices similaires
+	Simple, white	Simple, blanc
+	Size & Properties	Taille et propriétés
+	Size (% of text)	Taille (% du texte)
+	Skipped	Ignoré
+	Slab Serif	Empattements rectangulaires
+	Slate	Ardoise
+	Slide	Diapositive
+	Slide Image	Image de la diapositive
+	Slide timings recorded.	Durées de diapositives enregistrées.
+	Slide {n}: {issue}	Diapositive {n} : {issue}
+	Slide {n}: {issue} — {name}	Diapositive {n} : {issue} — {name}
+	Slides per Handout Page	Diapositives par page de document
+	Slides: choose a range from 1 to {n}	Diapositives : choisissez une plage de 1 à {n}
+	Slide…	Diapositive…
+	Smaller PDF (150 DPI)	PDF plus léger (150 ppp)
+	Smooth Point	Point lisse
+	Solid	Continu
+	Solid fill	Remplissage uni
+	Solid line	Ligne continue
+	Sound	Son
+	Source on GitHub	Code source sur GitHub
+	Space	Espace
+	Specify the company	Préciser la société
+	Specify the subject	Préciser l'objet
+	Spelling Dictionary	Dictionnaire orthographique
+	Square Dot	Pointillé carré
+	Srpski (latinica)	Serbe (latin)
+	Standard (4:3)	Standard (4:3)
+	Standard colors	Couleurs standard
+	Start	Point de départ
+	Start After Previous	Après la précédente
+	Start On Click	Démarrer au clic
+	Start With Previous	Avec la précédente
+	Start at	Commencer à
+	Start from Beginning	Commencer au début
+	Starter Templates	Modèles de démarrage
+	Stealth	Furtive
+	Stealth end	Extrémité en pointe fine
+	Stop Editing Text	Arrêter la modification du texte
+	Stop color	Couleur du point de dégradé
+	Straight Point	Point droit
+	Style Sets	Jeux de styles
+	Style {n}	Style {n}
+	Subtle	Discret
+	Summarize…	Résumer…
+	Suomi	Finnois
+	Superscripts and Subscripts	Exposants et indices
+	Svenska	Suédois
+	Swaps height and width	Permute la hauteur et la largeur
+	Swatch library	Bibliothèque de nuanciers
+	Swedish	Suédois
+	Tags	Mots-clés
+	Take It	Prendre ce raccourci
+	Taken from other commands	Repris d'autres commandes
+	Telugu	Télougou
+	Text Options	Options de texte
+	Text Pane	Volet Texte
+	Text boxes have no picture options	Les zones de texte n'ont pas d'options d'image
+	That file is empty	Ce fichier est vide
+	The Eyedropper takes colours from a slide	La pipette prélève les couleurs d'une diapositive
+	The current slide as a compressed picture	La diapositive active sous forme d'image compressée
+	The current slide as a picture	La diapositive active sous forme d'image
+	The file is larger than a keyboard shortcut set can be.	Le fichier est plus grand qu'un jeu de raccourcis clavier ne peut l'être.
+	The file is too large	Le fichier est trop volumineux
+	The file picker did not return an open file	Le sélecteur de fichiers n’a renvoyé aucun fichier ouvert
+	The file was not saved	Le fichier n’a pas été enregistré
+	The font list is ready.	La liste des polices est prête.
+	The name is empty, too long or has control characters	Le nom est vide, trop long ou contient des caractères de contrôle
+	The page that hosts the editor gives it the presentation to edit.	La page qui héberge l'éditeur lui fournit la présentation à modifier.
+	The picture list is invalid	La liste d'images n'est pas valide
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	La présentation a changé pendant que Remplacer la police était ouvert. Fermez la boîte de dialogue, puis rouvrez-la.
+	The set was not found	Le jeu est introuvable
+	The shortcuts changed. Try the replacement again.	Les raccourcis ont changé. Essayez de nouveau le remplacement.
+	The slide titles and bullet text as plain text	Les titres des diapositives et le texte à puces en texte brut
+	Theme Gallery	Galerie de thèmes
+	There are no unsaved changes.	Il n'y a aucune modification non enregistrée.
+	There are no unsaved presentations to recover	Il n'y a aucune présentation non enregistrée à récupérer
+	There are too many sets	Il y a trop de jeux
+	Thesaurus	Dictionnaire des synonymes
+	Thick Thin	Épaisse-fine
+	Thin Thick	Fine-épaisse
+	This command is unknown	Cette commande est inconnue
+	This is not a craft-keymap file	Ce fichier n'est pas un fichier craft-keymap
+	This is not a shortcut set file	Ce fichier n'est pas un fichier de jeu de raccourcis
+	This presentation has never been saved.	Cette présentation n'a encore jamais été enregistrée.
+	This presentation has no custom shows.	Cette présentation ne contient aucun diaporama personnalisé.
+	This presentation has unsaved changes. Revert goes back to the saved file.	Cette présentation contient des modifications non enregistrées. Revenir rétablit le fichier enregistré.
+	This presentation is open for reading only: you can't change it.	Cette présentation est ouverte en lecture seule : vous ne pouvez pas la modifier.
+	This presentation is opened from the page that hosts the editor.	Cette présentation est ouverte depuis la page qui héberge l'éditeur.
+	This saved text is not a shortcut and is not used.	Ce texte enregistré n'est pas un raccourci et n'est pas utilisé.
+	This slide has no animations	Cette diapositive ne contient aucune animation
+	Tight	Serré
+	Times	Fois
+	Timing bar {n}	Barre de minutage {n}
+	Title Only	Titre seul
+	Title Slide	Diapositive de titre
+	Title and Content	Titre et contenu
+	Title and Vertical Text	Titre et texte vertical
+	Too many shortcuts are assigned	Trop de raccourcis sont affectés
+	Top Border	Bordure supérieure
+	Top Left Corner	Coin supérieur gauche
+	Top bevel	Biseau supérieur
+	Top edge	Bord supérieur
+	Top left	Haut gauche
+	Top left corner	Coin supérieur gauche
+	Top right	Haut droite
+	Top right corner	Coin supérieur droit
+	Transition Gallery	Galerie des transitions
+	Triple	Triple
+	Two Content	Deux contenus
+	Türkçe	Turc
+	URL…	URL…
+	Unchecked	Non cochés
+	Undo Changes	Annuler les modifications
+	Unit	Unité
+	Unknown author	Auteur inconnu
+	Unreadable	Illisible
+	Use Destination Theme	Utiliser le thème de destination
+	Variable fonts	Polices variables
+	Variant Gallery	Galerie des variantes
+	Vertical Title and Text	Titre vertical et texte
+	Very Loose	Très large
+	Very Tight	Très serré
+	Very loose	Très large
+	Very tight	Très serré
+	Whole box	Cadre entier
+	Whole presentation	Toute la présentation
+	Whoosh	Whoosh
+	Wide	Larges
+	Width (in):	Largeur (in) :
+	Will change	Sera modifié
+	With Previous	Avec précédente
+	With Shortcut	Avec raccourci
+	X Rotation	Rotation X
+	Y Rotation	Rotation Y
+	Your name (comments)	Votre nom (commentaires)
+	Z Rotation	Rotation Z
+	Zoom on	Zoom activé
+	Zoom…	Zoom…
+	[No Sound]	[Aucun son]
+	[Stop Previous Sound]	[Arrêter le son précédent]
+	all	toutes les
+	and	et
+	any	au moins une des
+	center	centre
+	character read as the key that types it on a French keyboard	caractère lu comme la touche qui le saisit sur un clavier français
+	current	actuelle
+	empty shortcut	raccourci vide
+	in a context that is not imported	dans un contexte non importé
+	key sequences are not supported	les séquences de touches ne sont pas prises en charge
+	more than one command fits	plusieurs commandes correspondent
+	new	nouvelle
+	no command has this name	aucune commande ne porte ce nom
+	none	aucune des
+	numeric keypad key read as main key	touche du pavé numérique lue comme touche principale
+	of the following rules:	règles suivantes :
+	only a command of the other kind fits (tool or menu command)	seule une commande de l'autre type correspond (outil ou commande de menu)
+	picked	sélectionné
+	press keys	appuyez sur des touches
+	reserved by the system	réservé par le système
+	taken by a later entry	repris par une entrée ultérieure
+	the scope is unknown	le contexte est inconnu
+	the scope name is not valid	le nom du contexte n'est pas valide
+	the set's shortcuts could not be added	les raccourcis du jeu n'ont pas pu être ajoutés
+	the shortcut has no key	le raccourci n'a aucune touche
+	the shortcut is too long	le raccourci est trop long
+	the shortcuts could not be removed	les raccourcis n'ont pas pu être supprimés
+	{a} and {b}	{a} et {b}
+	{a}, {b} and {c}	{a}, {b} et {c}
+	{name} (opened presentation)	{name} (présentation ouverte)
+	Čeština	Tchèque
+	Ελληνικά	Grec
+	Беларуская	Biélorusse
+	Русский	Russe
+	Српски (ћирилица)	Serbe (cyrillique)
+	Українська	Ukrainien
+	עברית	Hébreu
+	العربية	Arabe
+	“{font}” isn't used explicitly.	La police « {font} » n’est pas utilisée explicitement.
+	◀ Previous	◀ Précédent
+	中文(中国)	Chinois (Chine)
+	日本語	Japonais
+	한국어	Coréen
+	DeckCraft can't save {original} in its file type; choose a name to save a copy as .{ext}	DeckCraft ne peut pas enregistrer {original} dans son type de fichier ; choisissez un nom pour enregistrer une copie en .{ext}

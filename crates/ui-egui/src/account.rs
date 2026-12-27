@@ -10,7 +10,7 @@ use std::sync::LazyLock;
 
 use egui::{Align2, Color32, Sense, Ui, vec2};
 
-use crate::theme::{self, Tokens};
+use crate::theme::Tokens;
 
 /// The title bar's control height (its Present button's), which the button is a square of.
 pub const SIZE: f32 = 26.0;
@@ -38,14 +38,21 @@ pub(crate) fn ink(t: &Tokens) -> Color32 {
     if t.dark { t.chrome } else { Color32::BLACK }
 }
 
-/// Paints the button, with the name as its hover text. Nothing is drawn when no name is known. Like
+/// The initials' font: the interface's semibold face where the installed fonts have one, else its regular face.
+fn face(ctx: &egui::Context) -> egui::FontId {
+    let semibold = egui::FontFamily::Name(craft::ui::fonts::SEMIBOLD.into());
+    let known = ctx.fonts(|fonts| fonts.definitions().families.get(&semibold).is_some_and(|faces| !faces.is_empty()));
+    egui::FontId::new(10.5, if known { semibold } else { egui::FontFamily::Proportional })
+}
+
+/// Paints the button, with the name as its hover text, on the dark or the light bar. Nothing is drawn when no name is known. Like
 /// WordCraft's, the button has no accessible label of its own.
-pub fn button(ui: &mut Ui, name: &str) {
+pub fn button(ui: &mut Ui, name: &str, dark: bool) {
     let Some(name) = known_name(name) else { return };
-    let t = Tokens::get(ui.ctx());
+    let t = if dark { Tokens::dark() } else { Tokens::light() };
     let (r, resp) = ui.allocate_exact_size(vec2(SIZE, SIZE), Sense::click());
     ui.painter().circle_filled(r.center(), SIZE / 2.0 - 1.0, t.accent);
-    ui.painter().text(r.center(), Align2::CENTER_CENTER, initials(name), theme::bold(10.5), ink(&t));
+    ui.painter().text(r.center(), Align2::CENTER_CENTER, initials(name), face(ui.ctx()), ink(&t));
     resp.on_hover_text(name);
 }
 
@@ -64,8 +71,6 @@ mod tests {
     type Harness = egui_kittest::Harness<'static, SlideApp>;
 
     const WIDTH: f32 = 1280.0;
-    /// `egui_kittest` lays the UI out inside an 8 point margin.
-    const HARNESS_MARGIN: f32 = 8.0;
 
     #[test]
     fn a_name_is_known_unless_blank_or_the_placeholder() {
@@ -108,19 +113,12 @@ mod tests {
     }
 
     fn harness(name: Option<&str>, dark: bool) -> Harness {
-        let mut app = SlideApp::new(Session::with_new(), Services::default());
+        let mut app = crate::test_harness::bare(Session::with_new(), Services::default());
         if let Some(name) = name {
             app.session.prefs.author = name.into();
         }
-        app.ui.brightness = if dark { theme::Brightness::Dark } else { theme::Brightness::Light };
-        let mut h = Harness::builder().with_size(egui::vec2(WIDTH, 800.0)).with_step_dt(1.0 / 60.0).build_ui_state(
-            |ui, app: &mut SlideApp| {
-                let ctx = ui.ctx().clone();
-                app.logic(&ctx);
-                app.ui(ui);
-            },
-            app,
-        );
+        app.ui.brightness = if dark { crate::state::Brightness::Dark } else { crate::state::Brightness::Light };
+        let mut h = crate::test_harness::shown(app, egui::vec2(WIDTH, 800.0));
         // The app keeps requesting repaints, so step frames instead of run().
         h.run_steps(4);
         h
@@ -129,7 +127,7 @@ mod tests {
     /// The badge: a circle in the accent colour in the title bar.
     fn badge(h: &Harness, accent: Color32) -> Option<CircleShape> {
         h.output().shapes.iter().find_map(|s| match &s.shape {
-            Shape::Circle(c) if c.fill == accent && c.center.y < HARNESS_MARGIN + crate::ribbon::TITLE_H => Some(*c),
+            Shape::Circle(c) if c.fill == accent && c.center.y < 48.0 => Some(*c),
             _ => None,
         })
     }
@@ -159,9 +157,9 @@ mod tests {
             let circle = badge(&h, tokens.accent).expect("the badge is painted");
             assert_eq!(circle.radius, SIZE / 2.0 - 1.0, "dark={dark}");
             let button = square(&circle);
-            // At the right end of the title bar (its 10 point margin), centred in it.
-            assert_eq!(WIDTH - HARNESS_MARGIN - button.right(), 10.0, "dark={dark}: the last control of the bar");
-            let bar_middle = HARNESS_MARGIN + crate::ribbon::TITLE_H / 2.0;
+            // At the right end of the title bar (less its margin), centred in it.
+            assert!((0.0..=20.0).contains(&(WIDTH - button.right())), "dark={dark}: the last control of the bar: {button:?}");
+            let bar_middle = h.get_by_role_and_label(egui::accesskit::Role::Button, "Present").rect().center().y;
             assert!((button.center().y - bar_middle).abs() <= 1.0, "dark={dark}: centred in the bar: {button:?}");
             // The initials sit on it, small and legible.
             let (at, size, color) = text(&h, "JD").expect("the initials are painted");

@@ -17,7 +17,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use serde_json::{Value, json};
 
 use crate::SlideApp;
-use crate::app::COPIED_OBJECTS_MARKER as OBJECTS_MARKER;
+
+/// What the editor puts on the system clipboard for objects without text (`app/clipboard.rs`): pasted, it stands for the
+/// presentation's own copy.
+const OBJECTS_MARKER: &str = "\u{2060}";
 
 /// The system clipboard as the browser read it for the ribbon or a menu's Paste.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -102,7 +105,7 @@ mod tests {
         let reads: Reads = Rc::new(RefCell::new(Vec::new()));
         let started = reads.clone();
         let services = Services { read_clipboard_async: Some(Box::new(move |inbox| started.borrow_mut().push(inbox))), ..Default::default() };
-        (SlideApp::new(Session::with_new(), services), reads)
+        (crate::test_harness::bare(Session::with_new(), services), reads)
     }
 
     fn answer(reads: &Reads, read: ClipboardRead) {

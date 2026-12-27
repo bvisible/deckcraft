@@ -1,0 +1,358 @@
+# //// Neoffice — added file (no upstream equivalent): the German of the interface strings craft-i18n has no row for yet.
+# The format is craft-i18n's (context, English, German, a tab between them); build.rs adds these rows to its shared German catalog,
+# where the interface framework finds its own words too. A row craft-i18n gains wins over ours: to remove once upstream has them all.
+	(missing)	(fehlt)
+	+ New Slide	+ Neue Folie
+	A+	A+
+	A-	A-
+	A. B. C.	A. B. C.
+	AaBbCcDd	AaBbCcDd
+	Accept All	Alle annehmen
+	Add Font	Schriftart hinzufügen
+	Add a category	Kategorie hinzufügen
+	Add a tag	Schlagwort hinzufügen
+	Add a title	Titel hinzufügen
+	Add an author	Autor hinzufügen
+	Add comments	Kommentare hinzufügen
+	Agents use DeckCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Agenten verwenden DeckCraft ohne Fenster. Mit dem Schalter Einstellungen › KI-Agenten im ArtCraft Launcher erhalten sie Zugriff auf das geöffnete Fenster, sobald das AI-MCP-Flag der Suite eingeschaltet ist.
+	Align Bottom	Unten ausrichten
+	Align Center	Horizontal zentrieren
+	Align Middle	Mitte ausrichten
+	Align Selected Objects	Ausgewählte Objekte ausrichten
+	Align Top	Oben ausrichten
+	Align to Slide	An Folie ausrichten
+	All Borders	Alle Rahmenlinien
+	Alt+F	Alt+F
+	Alt+F9	Alt+F9
+	Animation Gallery	Animationskatalog
+	Animation Painter	Animationsübertragung
+	Animations on Slide	Animationen auf der Folie
+	Apply to	Anwenden auf
+	As One Object	Als ein Objekt
+	AutoCorrect Options	AutoKorrektur-Optionen
+	Background Styles	Hintergrundformate
+	Before you share it, check the presentation for things people with disabilities might find hard to read.	Prüfen Sie die Präsentation, bevor Sie sie teilen, auf Inhalte, die für Menschen mit Behinderungen schwer lesbar sein könnten.
+	Begin arrow	Pfeil am Anfang
+	Begin size	Grösse am Anfang
+	Blank	Leer
+	Body	Textkörper
+	Body font	Schriftart für Text
+	Bottom Border	Untere Rahmenlinie
+	Bottom bevel	Untere Fase
+	Bottom left	Unten links
+	Bottom right	Unten rechts
+	Browse	Durchsuchen
+	By Paragraph	Nach Absatz
+	CARGO_PKG_VERSION	CARGO_PKG_VERSION
+	Cameo	Cameo
+	Camera	Kamera
+	Cap type	Abschlusstyp
+	Categories	Kategorien
+	Check Accessibility	Barrierefreiheit prüfen
+	Check for Issues	Auf Probleme prüfen
+	Chime	Glockenspiel
+	Choose a Diagram Graphic	Diagrammgrafik auswählen
+	Choose a body font.	Wählen Sie eine Schriftart für den Text.
+	Choose a heading font.	Wählen Sie eine Schriftart für Überschriften.
+	Click	Klick
+	Click the slide to zoom in. Esc cancels.	Klicken Sie auf die Folie, um hineinzuzoomen. Esc bricht ab.
+	Close Master View	Masteransicht schliessen
+	Cmd+,	Cmd+,
+	Cmd+-	Cmd+-
+	Cmd+=	Cmd+=
+	Cmd+Alt+V	Cmd+Alt+V
+	Cmd+F	Cmd+F
+	Cmd+F1	Cmd+F1
+	Cmd+H	Cmd+H
+	Cmd+P	Cmd+P
+	Cmd+Shift+P	Cmd+Shift+P
+	Cmd+W	Cmd+W
+	Color At	Farbe bei
+	Commit Composition	Eingabe bestätigen
+	Compose Text	Text eingeben
+	Compound type	Verbundtyp
+	Connection Sites	Verbindungspunkte
+	Content with Caption	Inhalt mit Beschriftung
+	Contour	Kontur
+	Copy shapes to keep their source formatting.	Formen kopieren, damit ihre ursprüngliche Formatierung erhalten bleibt.
+	Copy shapes to paste them as a picture.	Formen kopieren, um sie als Bild einzufügen.
+	Coral Reef	Korallenriff
+	Corner Point	Eckpunkt
+	Couldn't create a private print preview: {error}	Private Druckvorschau konnte nicht erstellt werden: {error}
+	Couldn't save {name}: {error}	{name} konnte nicht gespeichert werden: {error}
+	Create PDF	PDF erstellen
+	Create PDF Document	PDF-Dokument erstellen
+	Currency	Währung
+	Custom Range	Benutzerdefinierter Bereich
+	Custom Show	Benutzerdefinierte Bildschirmpräsentation
+	Custom character	Benutzerdefiniertes Zeichen
+	Custom show	Benutzerdefinierte Bildschirmpräsentation
+	Cutout	Ausschneiden
+	Cycle	Zyklus
+	DECKCRAFT_BUILD_DATE	DECKCRAFT_BUILD_DATE
+	DECKCRAFT_BUILD_SHA	DECKCRAFT_BUILD_SHA
+	Dansk	Dänisch
+	Dark appearance, switch to light	Dunkles Design: zu Hell wechseln
+	DeckCraft	DeckCraft
+	Deutsch (Deutschland)	Deutsch (Deutschland)
+	Deutsch (Schweiz)	Deutsch (Schweiz)
+	Diagonal Down Border	Diagonale Rahmenlinie abwärts
+	Diagonal Up Border	Diagonale Rahmenlinie aufwärts
+	Discard Recovered Presentations	Wiederhergestellte Präsentationen verwerfen
+	Distance from ground	Abstand zum Boden
+	Downloaded {name}	{name} heruntergeladen
+	Drawing	Zeichnung
+	Drum Roll	Trommelwirbel
+	Dynamic Content	Dynamischer Inhalt
+	Edit Diagram Text	Diagrammtext bearbeiten
+	Edit Header & Footer	Kopf- und Fusszeile bearbeiten
+	Edit Shape	Form bearbeiten
+	Ember	Glut
+	Emphasis	Hervorhebung
+	End arrow	Pfeil am Ende
+	End of slide show, click to exit.	Ende der Bildschirmpräsentation, klicken Sie zum Beenden.
+	End size	Grösse am Ende
+	English (Australia)	Englisch (Australien)
+	English (Canada)	Englisch (Kanada)
+	Enter a scheme name.	Geben Sie einen Namen für das Farbschema ein.
+	Entrance	Eingang
+	Escape	Esc
+	Español (España)	Spanisch (Spanien)
+	Español (México)	Spanisch (Mexiko)
+	Every slide as its own compressed picture	Jede Folie als eigenes komprimiertes Bild
+	Every slide as its own picture	Jede Folie als eigenes Bild
+	Exciting	Dynamisch
+	Eyedropper: click the slide (Esc cancels)	Pipette: auf die Folie klicken (Esc bricht ab)
+	F2	F2
+	F5	F5
+	F7	F7
+	Fill & Line	Füllung und Linie
+	Film Grain	Filmkorn
+	Flat	Flach
+	Follow the layout	Layout übernehmen
+	Fonts in Presentation	Schriftarten in der Präsentation
+	Format Painter	Format übertragen
+	Format Pane	Formatbereich
+	Formatting State	Formatierungszustand
+	Français (Canada)	Französisch (Kanada)
+	Français (France)	Französisch (Frankreich)
+	From Beginning	Von Anfang an
+	From Bottom	Von unten
+	From Current Slide	Ab aktueller Folie
+	From Left	Von links
+	From Right	Von rechts
+	From Top	Von oben
+	Get Text	Text abrufen
+	Glow Edges	Leuchtende Kanten
+	Go to Slide	Zu Folie wechseln
+	Greek	Griechisch
+	Harbor	Hafen
+	Header	Kopfzeile
+	Header & Footer	Kopf- und Fusszeile
+	Heading font	Schriftart für Überschriften
+	Height (in):	Höhe (in):
+	Hidden slides	Ausgeblendete Folien
+	Hyperlink…	Hyperlink…
+	I. II. III.	I. II. III.
+	Icon Gallery	Symbolkatalog
+	In	Ein
+	Ink to Math	Tinte in Mathematik umwandeln
+	Ink to Text	Tinte in Text umwandeln
+	Insert Picture in Diagram	Bild in Diagramm einfügen
+	Insert Picture in Diagram…	Bild in Diagramm einfügen…
+	Inside Borders	Innere Rahmenlinien
+	Inside Horizontal Border	Innere horizontale Rahmenlinie
+	Inside Vertical Border	Innere vertikale Rahmenlinie
+	Inspect Presentation	Präsentation prüfen
+	Inspect Shape	Form prüfen
+	Inspect Slide	Folie prüfen
+	Inter	Inter
+	Italiano	Italienisch
+	JPEG Pictures, all slides (*.jpg)	JPEG-Bilder, alle Folien (*.jpg)
+	Join type	Verbindungstyp
+	Keep Mouse Cursor Visible	Mauszeiger sichtbar lassen
+	Landscape Orientation	Querformat
+	Laser	Laser
+	Layouts	Layouts
+	Learn More	Weitere Informationen
+	Left Border	Linke Rahmenlinie
+	Liberation Serif	Liberation Serif
+	Light appearance, switch to dark	Helles Design: zu Dunkel wechseln
+	Line Drawing	Strichzeichnung
+	Link…	Link…
+	List Commands	Befehle auflisten
+	Manage Presentation	Präsentation verwalten
+	Material	Material
+	Math	Mathematik
+	Matrix	Matrix
+	Meadow	Wiese
+	Measurement units	Masseinheiten
+	Media Info	Medieninformationen
+	Miter	Gehrung
+	Motion Paths	Bewegungspfade
+	Move Insertion Point	Einfügemarke verschieben
+	Nederlands	Niederländisch
+	New Presentation	Neue Präsentation
+	New Window needs a slide	Für ein neues Fenster ist eine Folie erforderlich
+	New Window needs an open presentation	Für ein neues Fenster muss eine Präsentation geöffnet sein
+	Next Comment	Nächster Kommentar
+	Next Window	Nächstes Fenster
+	Next ▶	Weiter ▶
+	No Border	Kein Rahmen
+	No Fill	Keine Füllung
+	No Outline	Keine Kontur
+	No Transform	Keine Transformation
+	Nocturne	Nocturne
+	Norsk bokmål	Norwegisch (Bokmål)
+	Offset X	Versatz X
+	Offset Y	Versatz Y
+	On Click Of	Bei Klick auf
+	Open Arrow	Offener Pfeil
+	Open Data	Daten öffnen
+	Open Recovered Presentations	Wiederhergestellte Präsentationen öffnen
+	Open from	Öffnen aus
+	Opened presentation	Geöffnete Präsentation
+	Out	Aus
+	Outside Borders	Äussere Rahmenlinien
+	PDF (*.pdf)	PDF (*.pdf)
+	PNG Pictures, all slides (*.png)	PNG-Bilder, alle Folien (*.png)
+	Page Number	Foliennummer
+	PageDown	Bild ab
+	PageUp	Bild auf
+	Paste with Ctrl+V (⌘V on a Mac): the browser did not let the editor read the clipboard.	Fügen Sie mit Ctrl+V (⌘V auf dem Mac) ein: Der Browser hat dem Editor nicht erlaubt, die Zwischenablage zu lesen.
+	Pasted image.png	Eingefügt: Bild.png
+	Pencil Grayscale	Bleistift (Graustufen)
+	Pens	Stifte
+	Picture Style Gallery	Bildformatvorlagen-Katalog
+	Picture with Caption	Bild mit Beschriftung
+	Plan\nBuild\nLaunch	Planen\nErstellen\nStarten
+	Play from Current Slide	Ab aktueller Folie wiedergeben
+	Play from Start	Ab Anfang wiedergeben
+	Play/Pause	Wiedergabe/Pause
+	Play/Pause GIF	GIF wiedergeben/anhalten
+	Polski	Polnisch
+	Portrait Orientation	Hochformat
+	Português (Brasil)	Portugiesisch (Brasilien)
+	Português (Portugal)	Portugiesisch (Portugal)
+	Presentation	Präsentation
+	Previous Comment	Vorheriger Kommentar
+	Print All Slides	Alle Folien drucken
+	Print Current Slide	Aktuelle Folie drucken
+	Process	Prozess
+	Recolor Gallery	Neu färben-Katalog
+	Recovered Presentations	Wiederhergestellte Präsentationen
+	Rehearse Timings	Timing proben
+	Relationship	Beziehung
+	Render Slide	Folie rendern
+	Replacements	Ersetzungen
+	Right Border	Rechte Rahmenlinie
+	Round	Rund
+	Sample deck: Northern Lights	Beispielpräsentation: Nordlichter
+	Save AutoRecover Information	AutoWiederherstellen-Informationen speichern
+	Save to Data	In Daten speichern
+	Save to the page that hosts the editor	Auf der Seite speichern, die den Editor einbettet
+	Saved to the page that hosts the editor, under the name and in the format of the page's file.	Wird auf der Seite gespeichert, die den Editor einbettet, unter dem Namen und im Format der Datei dieser Seite.
+	Scale X	Skalierung X
+	Scale Y	Skalierung Y
+	Search commands	Befehle suchen
+	Seconds	Sekunden
+	Section Header	Abschnittsüberschrift
+	Seek	Springen
+	Select All Text	Gesamten Text auswählen
+	Select Cells	Zellen auswählen
+	Select Paragraph	Absatz auswählen
+	Select Slides	Folien auswählen
+	Select Text	Text auswählen
+	Select Word	Wort auswählen
+	Select a picture to rotate it or change brightness and contrast	Wählen Sie ein Bild aus, um es zu drehen oder Helligkeit und Kontrast zu ändern
+	Selection Pane	Auswahlbereich
+	Shape Gallery	Formenkatalog
+	Shape Styles	Formformatvorlagen
+	Shift+F7	Shift+F7
+	Shift+F9	Shift+F9
+	Show Comments	Kommentare anzeigen
+	Size & Properties	Grösse und Eigenschaften
+	Size (% of text)	Grösse (% des Textes)
+	Slate	Schiefer
+	Slide	Folie
+	Slide Image	Folienbild
+	Slides per Handout Page	Folien pro Handzettelseite
+	Smaller PDF (150 DPI)	Kleineres PDF (150 DPI)
+	Smooth Point	Glatter Punkt
+	Space	Leertaste
+	Specify the company	Firma angeben
+	Specify the subject	Betreff angeben
+	Spelling Dictionary	Rechtschreibwörterbuch
+	Srpski (latinica)	Serbisch (lateinisch)
+	Standard (4:3)	Standard (4:3)
+	Start	Start
+	Start After Previous	Nach Vorherigem starten
+	Start On Click	Bei Klick starten
+	Start With Previous	Mit Vorherigem starten
+	Start at	Beginnen bei
+	Start from Beginning	Von Anfang an starten
+	Starter Templates	Startvorlagen
+	Stealth	Stealth
+	Stop Editing Text	Textbearbeitung beenden
+	Straight Point	Gerader Punkt
+	Subtle	Dezent
+	Suomi	Finnisch
+	Svenska	Schwedisch
+	Tags	Schlagwörter
+	Text Options	Textoptionen
+	Text boxes have no picture options	Textfelder haben keine Bildoptionen
+	The file picker did not return an open file	Der Dateiauswahldialog hat keine geöffnete Datei zurückgegeben
+	The file was not saved	Die Datei wurde nicht gespeichert
+	The page that hosts the editor gives it the presentation to edit.	Die Seite, die den Editor einbettet, übergibt ihm die zu bearbeitende Präsentation.
+	The presentation changed while Replace Font was open. Close and reopen the dialog.	Die Präsentation wurde geändert, während „Schriftart ersetzen“ geöffnet war. Schliessen Sie den Dialog und öffnen Sie ihn erneut.
+	Theme Gallery	Designkatalog
+	There are no unsaved changes.	Es gibt keine nicht gespeicherten Änderungen.
+	Thick Thin	Dick-Dünn
+	Thin Thick	Dünn-Dick
+	This presentation has never been saved.	Diese Präsentation wurde noch nie gespeichert.
+	This presentation has no custom shows.	Diese Präsentation enthält keine benutzerdefinierten Bildschirmpräsentationen.
+	This presentation has unsaved changes. Revert goes back to the saved file.	Diese Präsentation enthält nicht gespeicherte Änderungen. „Verwerfen“ stellt die gespeicherte Datei wieder her.
+	This presentation is open for reading only: you can't change it.	Diese Präsentation ist nur zum Lesen geöffnet: Sie können sie nicht ändern.
+	This presentation is opened from the page that hosts the editor.	Diese Präsentation wird von der Seite aus geöffnet, auf der der Editor eingebettet ist.
+	Title Only	Nur Titel
+	Title Slide	Titelfolie
+	Title and Content	Titel und Inhalt
+	Title and Vertical Text	Titel und vertikaler Text
+	Top Border	Obere Rahmenlinie
+	Top bevel	Obere Fase
+	Top left	Oben links
+	Top right	Oben rechts
+	Transition Gallery	Übergangskatalog
+	Triple	Dreifach
+	Two Content	Zwei Inhalte
+	Türkçe	Türkisch
+	URL…	URL…
+	Variant Gallery	Variantenkatalog
+	Vertical Title and Text	Vertikaler Titel und Text
+	Whoosh	Whoosh
+	Width (in):	Breite (in):
+	X Rotation	X-Drehung
+	Y Rotation	Y-Drehung
+	Your name (comments)	Ihr Name (Kommentare)
+	Z Rotation	Z-Drehung
+	Zoom on	Zoom an
+	Zoom…	Zoom…
+	[No Sound]	[Kein Ton]
+	[Stop Previous Sound]	[Vorherigen Ton beenden]
+	center	Mitte
+	{a} and {b}	{a} und {b}
+	{a}, {b} and {c}	{a}, {b} und {c}
+	{name} (opened presentation)	{name} (geöffnete Präsentation)
+	Čeština	Tschechisch
+	Ελληνικά	Griechisch
+	Беларуская	Belarussisch
+	Русский	Russisch
+	Српски (ћирилица)	Serbisch (kyrillisch)
+	Українська	Ukrainisch
+	עברית	Hebräisch
+	العربية	Arabisch
+	◀ Previous	◀ Zurück
+	中文(中国)	Chinesisch (China)
+	日本語	Japanisch
+	한국어	Koreanisch
+	DeckCraft can't save {original} in its file type; choose a name to save a copy as .{ext}	DeckCraft kann {original} nicht in seinem Dateityp speichern; wählen Sie einen Namen, um eine Kopie als .{ext} zu speichern
