@@ -295,6 +295,8 @@ pub struct SlideApp {
     // read has arrived (crate::browser_clipboard).
     browser_paste: Option<browser_clipboard::Pending>,
     browser_paste_running: bool,
+    // //// Neoffice — a Paste a text waits for, in the browser (`browser_clipboard::answer_request`).
+    field_paste: Option<browser_clipboard::FieldPaste>,
     // //// Neoffice — the conversation of the Nora assistant pane (see `nora_pane`).
     /// The Nora assistant pane's conversation and transient state.
     pub nora: nora_pane::NoraState,

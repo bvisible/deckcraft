@@ -223,6 +223,8 @@ impl SlideApp {
             refused_saves: HashMap::new(),
             browser_paste: None,
             browser_paste_running: false,
+            // //// Neoffice — see `field_paste` in lib.rs.
+            field_paste: None,
             nora: Default::default(),
             store,
             intake,
@@ -401,6 +403,8 @@ impl SlideApp {
         if WindowHost::of(ctx).injected_idle() {
             self.drain_control(ctx);
         }
+        // //// Neoffice — what the browser read for the Paste of a text field's menu comes in as its paste event.
+        crate::browser_clipboard::take_field_paste(self, ctx, &mut raw.events);
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(intake) = &self.intake {
             let dropped = std::mem::take(&mut raw.dropped_files)
@@ -428,7 +432,10 @@ impl SlideApp {
                         || *command == craft::ui::runtime::commands::CommandRef::from(craft::menu::ribbon::BackstageCommands::Back)
                         || catalog::START_SCREEN.contains(&command.id.as_str())
                 }))
-                .paste_reads_clipboard(true);
+                // //// Neoffice — upstream: `true`. A Paste of the ribbon or a menu then waits for the platform's paste event, which a
+                // browser never sends: it did nothing, and took the next Ctrl+V. There it comes to the app at once, which
+                // reads the clipboard itself (crate::browser_clipboard).
+                .paste_reads_clipboard(self.services.read_clipboard_async.is_none());
             // PLAN: plan error: InterfaceScale::apply is absent; runtime::frame::set_input applies this root Scale.
             let mut root = self.root.clone().scale(Scale::new(self.ui.ui_scale));
             root.mode = match self.ui.brightness {
@@ -488,6 +495,9 @@ impl SlideApp {
     pub fn ui(&mut self, ui: &mut egui::Ui) {
         let roots = self.agent_scope();
         deckcraft_engine::file_access::confine(roots.as_ref(), || self.ui_pass(ui));
+        // //// Neoffice — the paste event the framework asked the platform for in this pass, which a browser never sends:
+        // answered by our read of the clipboard.
+        crate::browser_clipboard::answer_request(self, ui.ctx());
         self.settle_agent_input(ui.ctx());
     }
 

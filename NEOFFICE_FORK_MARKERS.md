@@ -313,6 +313,14 @@ their own `//// Neoffice — added file` header.
   In the window: `Hosted::view_only` of `apps/deckcraft-web/src/host.rs`, `ribbon.rs`, `app/commands.rs` (the sentence of the status bar). Tests: `crates/engine/src/tests.rs`, `host.rs`.
 - **A ready request to file the presentation** with a customer or a project, last on Nora's empty page, only when the page named the file
   (`pane_words` of `crates/ui-egui/src/nora_pane.rs`, 26.12.2026).
+- **The Paste button of the ribbon, and a menu's Paste, in the browser** (01.01.2027): upstream's framework asks the platform for the
+  clipboard (`ViewportCommand::RequestPaste`) and, with `paste_reads_clipboard(true)`, keeps the Paste until the platform's paste event
+  comes. eframe's web runner drops that request: the click did nothing, and the Paste it kept took the next Ctrl+V. Where the host reads
+  the clipboard itself, `paste_reads_clipboard` is off (`input_pass` of `crates/ui-egui/src/app.rs`): the Paste comes to the app, which
+  reads the clipboard (`browser_clipboard::start`, which also keeps what was read when the button fires the command without parameters).
+  While a slide's text is edited the framework still asks: `browser_clipboard::answer_request` (end of `SlideApp::ui`) answers with our
+  read, and `browser_clipboard::take_field_paste` gives the text as a paste event. To be taken out when eframe's web runner answers
+  `RequestPaste`.
 
 ## Files that cannot carry a comment
 
